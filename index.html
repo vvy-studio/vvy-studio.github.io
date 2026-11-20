@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이상원</title>
+<style>
+:root { --sky: #E4F2FF; --card: #FFFFFF; --ink: #2B1C14; --muted: #6B5A50; --line: #E6EEF6; --accent: #E0661B; --link: #2F7DD1; }
+@media (prefers-color-scheme: dark) {
+  :root { --sky: #1B2246; --card: #262E55; --ink: #F1F3FF; --muted: #B4BADD; --line: #3A4478; --accent: #FFB27A; --link: #8DB8FF; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sky); color: var(--ink);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; word-break: keep-all; }
+main { max-width: 680px; margin: 0 auto; padding: 32px 16px 56px; }
+h1 { font-size: 26px; line-height: 1.3; margin: 8px 0 4px; letter-spacing: -0.02em; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+p { margin: 0 0 8px; color: var(--muted); }
+.lead { color: var(--muted); margin-bottom: 20px; }
+.card { background: var(--card); border-radius: 20px; padding: 18px 20px; margin: 12px 0; box-shadow: 0 2px 8px rgba(31, 40, 88, 0.08); }
+dl { margin: 4px 0 8px; }
+dt { font-weight: 700; color: var(--ink); margin-top: 10px; }
+dd { margin: 2px 0 0; color: var(--muted); }
+a { color: var(--link); }
+.app { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+.app img { width: 64px; height: 64px; border-radius: 15px; }
+.app strong { display: block; font-size: 18px; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.links a { display: inline-block; padding: 8px 14px; border-radius: 999px; background: var(--sky); text-decoration: none; font-weight: 600; font-size: 14px; }
+footer { margin-top: 28px; font-size: 13px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>이상원</h1>
+<p class="lead">혼자 만드는 작은 앱들</p>
+<section class="card">
+<a class="app" href="stretch-cat/"><img src="stretch-cat/icon.png" alt=""><span><strong>Stretch Cat</strong>고양이 몸을 늘리고 접어 칸 수를 맞추는 퍼즐</span></a>
+<div class="links"><a href="stretch-cat/">고객 지원</a><a href="stretch-cat/privacy.html">개인정보 처리방침</a></div>
+</section>
+<p style="text-align:center">문의: <a href="mailto:kl0081kl@naver.com">kl0081kl@naver.com</a></p>
+<footer>© 2026 이상원</footer>
+</main>
+</body>
+</html>
