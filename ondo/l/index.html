@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>봉인된 편지가 도착했어 · 그날의 온도</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="그날의 온도">
+<meta property="og:title" content="봉인된 편지가 도착했어">
+<meta property="og:description" content="열리는 날이 되면 이 링크로 열어 볼 수 있어.">
+<meta property="og:image" content="https://vvy-studio.github.io/ondo/l/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.png">
+<style>
+:root { --bg: #F4F2ED; --fg: #111111; --sub: #677080; --btn: #111111; --btnText: #FFFFFF; --line: #DCD8CF; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0E0F12; --fg: #FFFFFF; --sub: #9AA1AD; --btn: #FFFFFF; --btnText: #111111; --line: #2C3038; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); word-break: keep-all;
+  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; }
+main { max-width: 440px; margin: 0 auto; padding: 28px 20px 48px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.brand { font-size: 13px; font-weight: 700; color: var(--sub); margin: 0 0 18px; letter-spacing: 0.02em; }
+.stage { position: relative; width: 100%; display: flex; justify-content: center; }
+.env { position: relative; width: min(300px, 82vw); aspect-ratio: 320 / 230; margin: 22px 0 26px; transition: opacity .6s ease, transform .6s ease; }
+.env .shadow { position: absolute; inset: 0; border-radius: 2%; box-shadow: 0 10px 18px rgba(17, 24, 39, .14); }
+.env img { position: absolute; display: block; }
+.env .art { inset: 0; width: 100%; height: 100%; }
+.env .stamp { transform: rotate(7deg); }
+.env.gone { opacity: 0; transform: scale(.97); }
+h1 { font-size: 22px; line-height: 1.35; margin: 0 0 6px; letter-spacing: -0.02em; }
+.when { margin: 0 0 22px; color: var(--sub); font-size: 15px; font-weight: 600; }
+.actions { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+.btn, .ghost { display: block; width: 100%; padding: 14px 16px; border-radius: 999px; font-weight: 800; font-size: 16px; text-decoration: none;
+  border: 0; font-family: inherit; cursor: pointer; }
+.btn { background: var(--btn); color: var(--btnText); }
+.ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--line); }
+.link { margin-top: 4px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 14.5px; font-weight: 700; text-decoration: underline;
+  text-underline-offset: 3px; cursor: pointer; padding: 6px; }
+.small { margin: 14px 0 0; color: var(--sub); font-size: 13.5px; line-height: 1.55; }
+.paper { width: 100%; text-align: left; border-radius: 6px; padding: 22px 20px 20px; margin: 4px 0 24px; box-shadow: 0 10px 22px rgba(17, 24, 39, .12);
+  opacity: 0; transform: translateY(4px); transition: opacity .6s ease .15s, transform .6s ease .15s; }
+.paper.shown { opacity: 1; transform: none; }
+.addr { display: flex; font-size: 11.5px; border-bottom: 1.5px solid currentColor; margin: 0 0 14px; padding-bottom: 8px; gap: 10px; }
+.addr div { flex: 1; min-width: 0; }
+.addr span { display: block; font-size: 10.5px; opacity: .7; }
+.addr b { display: block; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.greet { font-weight: 800; font-size: 18px; line-height: 30px; margin: 0; }
+.body { white-space: pre-wrap; font-size: 16px; line-height: 30px; margin: 0; overflow-wrap: anywhere; }
+.sign { text-align: right; margin-top: 22px; font-size: 14px; line-height: 1.6; }
+.sign b { font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .env, .paper { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+<p class="brand">그날의 온도</p>
+<div class="stage" id="stage"></div>
+<h1 id="title">편지를 읽는 중이야</h1>
+<p class="when" id="when"></p>
+<div class="actions" id="actions"></div>
+<p class="small" id="note"></p>
+</main>
+<script type="module">
+/**
+ * 건네는 편지 as a link (2026-11-22, the user's pick after the product review: a file opened nowhere for someone
+ * without the app, nor on Android). The letter travels inside the link, after the `#`, which a browser never sends to
+ * a server: the page on the developer site (written by scripts/make-site.ts) reads it in the reader's own browser,
+ * and the app reads the same link. No server, no account, nothing kept anywhere but in the message itself.
+ *
+ * This file is read twice: by the app (lib/handoff.ts) and, with its types stripped, inlined into the web page by
+ * scripts/make-site.ts. So it imports nothing and uses only syntax that type stripping can erase.
+ *
+ * The data is short Korean-first bytes (ASCII 1 byte, a Hangul syllable 2, anything else 3), mixed by the same
+ * stream as the file so it does not read as text, then base64url. A 1,000-character letter (`HAND_MAX`) makes a link
+ * of about 2,700 characters.
+ */
+
+/** The page that opens a letter link; the data follows its `#`. */
+export const LINK_PAGE = 'https://vvy-studio.github.io/ondo/l/';
+/** The first character of the data: the format, so a later one can be told apart. */
+export const LINK_VERSION = '1';
+
+/** A letter as the link carries it, with short keys to keep the link short. */
+                          
+                                         
+                                   
+                                           
+                                   
+                       
+                        
+                                                                   
+                                                 
+  
+
+const B64U = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+export function packText(text        )           {
+  const out           = [];
+  for (const ch of text) {
+    const c = ch.codePointAt(0) ?? 0;
+    if (c < 0x80) out.push(c);
+    else if (c >= 0xac00 && c <= 0xd7a3) { const k = c - 0xac00; out.push(0x80 | (k >> 8), k & 0xff); }
+    else out.push(0xc0 | (c >> 16), (c >> 8) & 0xff, c & 0xff);
+  }
+  return out;
+}
+
+export function unpackText(bytes          )         {
+  let out = '';
+  for (let i = 0; i < bytes.length;) {
+    const b = bytes[i++];
+    let c        ;
+    if (b < 0x80) c = b;
+    else if (b < 0xc0) c = 0xac00 + (((b & 0x3f) << 8) | bytes[i++]);
+    else c = ((b & 0x3f) << 16) | (bytes[i++] << 8) | bytes[i++];
+    if (!Number.isFinite(c) || c > 0x10ffff || (c >= 0xac00 + 11172 && b >= 0x80 && b < 0xc0)) throw new Error('bad letter');
+    out += String.fromCodePoint(c);
+  }
+  return out;
+}
+
+export function toB64u(bytes          )         {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes[i], b = bytes[i + 1], c = bytes[i + 2];
+    out += B64U[a >> 2] + B64U[((a & 3) << 4) | ((b ?? 0) >> 4)];
+    if (b != null) out += B64U[((b & 15) << 2) | ((c ?? 0) >> 6)];
+    if (c != null) out += B64U[c & 63];
+  }
+  return out;
+}
+
+export function fromB64u(text        )                  {
+  const out           = [];
+  for (let i = 0; i < text.length; i += 4) {
+    const [a, b, c, d] = [0, 1, 2, 3].map(k => (i + k < text.length ? B64U.indexOf(text[i + k]) : -2));
+    if (a < 0 || b < 0 || c === -1 || d === -1) return null;
+    out.push((a << 2) | (b >> 4));
+    if (c >= 0) out.push(((b & 15) << 4) | (c >> 2));
+    if (d >= 0) out.push(((c & 3) << 6) | d);
+  }
+  return out;
+}
+
+/** The same bytes back when run twice: each is mixed with a stream that starts from the length (as the file's). */
+export function scrambleBytes(bytes          )           {
+  let s = (bytes.length * 2654435761 + 0x6f6e646f) >>> 0;
+  return bytes.map(b => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return b ^ (s >>> 24);
+  });
+}
+
+/** The data part of a link for a letter (what follows the `#`). */
+export const encodeLink = (letter            )         => LINK_VERSION + toB64u(scrambleBytes(packText(JSON.stringify(letter))));
+
+/** The letter in a link's data, unchecked (the app checks every field, lib/handoff.ts); null when it is not one. */
+export function decodeLink(data        )                                 {
+  if (!data.startsWith(LINK_VERSION)) return null;
+  const bytes = fromB64u(data.slice(LINK_VERSION.length));
+  if (!bytes) return null;
+  try {
+    const parsed          = JSON.parse(unpackText(scrambleBytes(bytes)));
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed                           ) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A letter link's data wherever it is in a text: a pasted message around the link, the page's address (`#1…`), or the
+ * app's own address from the page's 앱에서 열기 (`geuttaena://receive?l=1…`), or the data alone.
+ */
+export function findLinkData(text        )                {
+  const m = /(?:^|#|[?&]l=)(1[A-Za-z0-9_-]{16,})/.exec(text.trim());
+  return m ? m[1] : null;
+}
+
+
+const LOOK = {"env":{"white":{"seal":124,"base":"#F6F4EF"},"band":{"seal":150,"base":"#F3EEE2"},"airmail":{"seal":124,"base":"#F4F3EE"},"kraft":{"seal":100,"base":"#C6A97C"},"vellum":{"seal":124,"base":"#ECEBE7"},"ink":{"seal":124,"base":"#232428"}},"wax":["ivory","burgundy","gold","marble","amber","black"],"stamp":{"plane":[44,36],"cloud":[40,40],"rain":[36,44],"tulip":[29,48],"candle":[29,48],"moons":[52,31],"stars":[31,31],"cup":[40,40],"house":[37,45],"window":[36,46],"snow":[46,40],"rainbow":[50,29]},"paper":{"lines":{"fill":"#FBFAF5","ink":"#111111","sub":"#677080","rule":"deboss","ruleColor":"rgba(60,50,30,0.16)","tooth":0.45,"themed":true,"deckle":true},"border":{"fill":"#F6F0E2","ink":"#1F1D19","sub":"#6E675B","rule":"dotted","ruleColor":"rgba(36,59,52,0.4)","tooth":0.45,"frame":"#243B34"},"airmail":{"fill":"#EDF2F7","ink":"#1B2A44","sub":"#5E7391","rule":"line","ruleColor":"rgba(127,160,200,0.6)","tooth":0.35,"stripe":true},"grid":{"fill":"#FCFCFA","ink":"#1C1C1E","sub":"#677080","rule":"none","ruleColor":"transparent","tooth":0.35,"grid":"#9EC0E6","margin":"#F0958E"},"handmade":{"fill":"#F1EBDD","ink":"#2A2620","sub":"#7A705F","rule":"none","ruleColor":"transparent","tooth":0.7,"deckle":true,"fibers":true},"laid":{"fill":"#F5F1E8","ink":"#26221B","sub":"#7A705F","rule":"line","ruleColor":"rgba(138,123,96,0.45)","tooth":0.4,"laid":true,"watermark":true}}};
+const APP_STORE = "https://apps.apple.com/kr/app/id6831562999";
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+
+// The letter, read and checked here in the browser; nothing of it is sent anywhere.
+const isKey = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : '');
+const data = findLinkData(location.hash);
+const raw = data ? decodeLink(data) : null;
+const L = raw && typeof raw.b === 'string' && raw.b.trim() && isKey(raw.o) && isKey(raw.w) ? {
+  from: str(raw.f, 12) || '누군가', to: str(raw.t, 12), wrote: raw.w, opens: raw.o, at: typeof raw.a === 'number' ? raw.a : null,
+  greeting: str(raw.g, 40), body: raw.b.slice(0, 3000), id: str(raw.i, 60) || raw.o,
+  env: LOOK.env[raw.e] ? raw.e : 'white', wax: LOOK.wax.includes(raw.x) ? raw.x : 'ivory',
+  paper: LOOK.paper[raw.p] ? raw.p : 'lines', stamp: LOOK.stamp[raw.s] ? raw.s : 'plane',
+} : null;
+
+// Korean as the app writes it (lib/letters.ts, lib/dates.ts).
+const closed = name => { const c = name.charCodeAt(name.length - 1); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0; };
+const nameGa = name => name + (closed(name) ? '이' : '가');
+const signedBy = name => name + (closed(name) ? '이가' : '가');
+const parts = key => key.split('-').map(Number);
+const fullDate = key => { const [y, m, d] = parts(key); return y + '년 ' + m + '월 ' + d + '일'; };
+const dots = key => { const [y, m, d] = parts(key); return y + '. ' + m + '. ' + d + '.'; };
+const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+const weekday = key => { const [y, m, d] = parts(key); return WEEK[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]; };
+const timeLabel = date => { const h = date.getHours(), m = String(date.getMinutes()).padStart(2, '0');
+  return (h < 6 ? '새벽' : h < 11 ? '아침' : h < 17 ? '낮' : h < 21 ? '저녁' : '밤') + ' ' + (h % 12 === 0 ? 12 : h % 12) + ':' + m; };
+const now = new Date();
+const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+const daysUntil = key => { const [y, m, d] = parts(key), [ty, tm, td] = parts(today); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(ty, tm - 1, td)) / 864e5); };
+// The app's own words for a distance (lib/dates.ts), so the page and the app say the same.
+function aheadLabel(days        ) {
+  if (days <= 0) return '오늘';
+  if (days === 1) return '내일';
+  if (days === 2) return '이틀 뒤';
+  if (days === 3) return '사흘 뒤';
+  if (days < 100) return `${days}일 뒤`;
+  // 350-odd days round to 12 months, which people call a year.
+  if (days < 365) { const months = Math.round(days / 30.44); return months >= 12 ? '1년 뒤' : `${months}개월 뒤`; }
+  return `${Math.floor(days / 365)}년 뒤`;
+}
+
+function envelope() {
+  const box = el('div', 'env'); box.id = 'env';
+  const k = 100 / 320, seal = LOOK.env[L.env].seal, wax = 84 * (55.6 / 64) * (96 / 60), [sw, sh] = LOOK.stamp[L.stamp];
+  box.append(el('div', 'shadow'));
+  const art = el('img', 'art'); art.src = 'a/env-' + L.env + '.webp'; art.alt = '';
+  const w = el('img'); w.src = 'a/wax-' + L.wax + '.webp'; w.alt = '';
+  Object.assign(w.style, { width: wax * k + '%', left: (160 - wax / 2) * k + '%', top: ((seal - wax / 2) / 230) * 100 + '%' });
+  const st = el('img', 'stamp'); st.src = 'a/st-' + L.stamp + '.webp'; st.alt = '';
+  Object.assign(st.style, { width: sw * k + '%', right: (-14 * k) + '%', top: (-16 / 230) * 100 + '%' });
+  box.append(art, w, st);
+  return box;
+}
+
+function paper() {
+  const look = LOOK.paper[L.paper];
+  const sheet = el('article', 'paper');
+  sheet.style.background = look.fill; sheet.style.color = look.ink;
+  // The rules (or the grid) run under the writing only, one under each 30px line of it.
+  const write = el('div', 'write');
+  if (look.grid) write.style.backgroundImage = 'linear-gradient(' + look.grid + '40 1px, transparent 1px), linear-gradient(90deg, ' + look.grid + '40 1px, transparent 1px)', write.style.backgroundSize = '15px 15px';
+  else if (look.rule !== 'none') write.style.backgroundImage = 'repeating-linear-gradient(transparent 0 29px, ' + look.ruleColor + ' 29px 30px)';
+  const addr = el('div', 'addr');
+  addr.style.borderColor = look.ruleColor === 'transparent' ? look.sub : look.ruleColor;
+  for (const [label, value] of [['받는 사람', L.to || '나'], ['보내는 사람', L.from], ['열리는 날', dots(L.opens)]]) {
+    const cell = el('div'); cell.append(el('span', null, label), el('b', null, value)); addr.append(cell);
+  }
+  const sign = el('div', 'sign');
+  sign.append(el('div', null, fullDate(L.wrote) + ' ' + weekday(L.wrote) + '요일' + (L.at ? ' ' + timeLabel(new Date(L.at)) : '') + ','), el('b', null, signedBy(L.from)));
+  write.append(el('p', 'greet', L.greeting || (L.to ? L.to + '에게,' : '')), el('p', 'body', L.body));
+  sheet.append(addr, write, sign);
+  return sheet;
+}
+
+function calendar() {
+  const [y, m, d] = parts(L.opens), next = new Date(Date.UTC(y, m - 1, d + 1));
+  const ymd = (yy, mm, dd) => String(yy) + String(mm).padStart(2, '0') + String(dd).padStart(2, '0');
+  const esc = t => t.replace(/[\;,]/g, c => '\\' + c).replace(/\n/g, '\\n');
+  const fold = line => { const out = []; for (let i = 0; i < line.length; i += 70) out.push((i ? ' ' : '') + line.slice(i, i + 70)); return out.join('\r\n'); };
+  const title = nameGa(L.from) + ' 건넨 편지가 열리는 날';
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//vvy studio//ondo//KO', 'BEGIN:VEVENT', 'UID:' + L.id + '@vvy-studio.github.io', 'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + ymd(y, m, d), 'DTEND;VALUE=DATE:' + ymd(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate()),
+    'SUMMARY:' + esc(title), 'DESCRIPTION:' + esc('이 링크로 편지를 열어 봐: ' + location.href), 'URL:' + location.href,
+    'BEGIN:VALARM', 'TRIGGER:PT9H', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(title), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].map(fold).join('\r\n');
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = '그날의 온도 편지.ics';
+  document.body.append(a); a.click(); a.remove();
+}
+
+const appLink = () => 'geuttaena://receive?l=' + data;
+const button = (cls, label, onClick, href) => { const b = el(href ? 'a' : 'button', cls, label); if (href) b.href = href; else b.type = 'button'; if (onClick) b.addEventListener('click', onClick); return b; };
+
+function sealed(days) {
+  $('title').textContent = nameGa(L.from) + ' 건넨 편지';
+  $('when').textContent = fullDate(L.opens) + '에 열려 · ' + aheadLabel(days);
+  const acts = $('actions');
+  if (IOS) {
+    acts.append(button('btn', '앱 받고 편지함에 넣기', null, APP_STORE), button('ghost', '이미 앱이 있다면 · 앱에서 열기', null, appLink()));
+    $('note').textContent = '앱을 받은 뒤 이 링크를 다시 눌러 "앱에서 열기"를 눌러 줘. 그날 아침에 알려 줄게.';
+  } else {
+    acts.append(button('btn', '캘린더에 추가', calendar));
+    $('note').textContent = '열리는 날이 되면 이 링크를 다시 눌러 여기서 열어 볼 수 있어. 그날의 온도는 아이폰 앱이야.';
+  }
+  if (IOS) acts.append(button('link', '캘린더에 추가', calendar));
+}
+
+function openable() {
+  $('title').textContent = nameGa(L.from) + ' 건넨 편지가 열리는 날이야';
+  $('when').textContent = L.opens === today ? '오늘 열 수 있어' : fullDate(L.opens) + '부터 열 수 있어';
+  const acts = $('actions');
+  acts.append(button('btn', '편지 열기', open));
+  if (IOS) acts.append(button('ghost', '그날의 온도 앱에서 열기', null, appLink()));
+}
+
+function open() {
+  const env = $('env'), sheet = paper();
+  env.classList.add('gone');
+  setTimeout(() => {
+    env.replaceWith(sheet);
+    requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('shown')));
+    $('title').textContent = ''; $('when').textContent = '';
+    const acts = $('actions'); acts.replaceChildren();
+    if (IOS) acts.append(button('btn', '나도 미래의 나에게 편지 쓰기', null, APP_STORE), button('ghost', '그날의 온도에 넣어 두기', null, appLink()));
+    $('note').textContent = IOS ? '' : '그날의 온도는 마음 온도를 남기고 미래의 나에게 편지를 쓰는 아이폰 앱이야.';
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450);
+}
+
+if (!L) {
+  $('title').textContent = '편지를 읽을 수 없어';
+  $('note').textContent = '링크가 중간에 잘렸을 수 있어. 보낸 사람에게 다시 건네 달라고 해 줘.';
+} else {
+  $('stage').append(envelope());
+  const days = daysUntil(L.opens);
+  if (days > 0) sealed(days); else openable();
+}
+</script>
+</body>
+</html>
