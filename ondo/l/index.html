@@ -188,13 +188,15 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 // The letter, read and checked here in the browser; nothing of it is sent anywhere.
 const isKey = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : '');
+// A look's key must be one of its own, never a name every object has (constructor, toString…).
+const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const data = findLinkData(location.hash);
 const raw = data ? decodeLink(data) : null;
 const L = raw && typeof raw.b === 'string' && raw.b.trim() && isKey(raw.o) && isKey(raw.w) ? {
   from: str(raw.f, 12) || '누군가', to: str(raw.t, 12), wrote: raw.w, opens: raw.o, at: typeof raw.a === 'number' ? raw.a : null,
   greeting: str(raw.g, 40), body: raw.b.slice(0, 3000), id: str(raw.i, 60) || raw.o,
-  env: LOOK.env[raw.e] ? raw.e : 'white', wax: LOOK.wax.includes(raw.x) ? raw.x : 'ivory',
-  paper: LOOK.paper[raw.p] ? raw.p : 'lines', stamp: LOOK.stamp[raw.s] ? raw.s : 'plane',
+  env: own(LOOK.env, raw.e) ? raw.e : 'white', wax: LOOK.wax.includes(raw.x) ? raw.x : 'ivory',
+  paper: own(LOOK.paper, raw.p) ? raw.p : 'lines', stamp: own(LOOK.stamp, raw.s) ? raw.s : 'plane',
 } : null;
 
 // Korean as the app writes it (lib/letters.ts, lib/dates.ts).
@@ -259,11 +261,11 @@ function paper() {
 function calendar() {
   const [y, m, d] = parts(L.opens), next = new Date(Date.UTC(y, m - 1, d + 1));
   const ymd = (yy, mm, dd) => String(yy) + String(mm).padStart(2, '0') + String(dd).padStart(2, '0');
-  const esc = t => t.replace(/[\;,]/g, c => '\\' + c).replace(/\n/g, '\\n');
+  const esc = t => t.replace(/\r/g, '').replace(/[\;,]/g, c => '\\' + c).replace(/\n/g, '\\n');
   const fold = line => { const out = []; for (let i = 0; i < line.length; i += 70) out.push((i ? ' ' : '') + line.slice(i, i + 70)); return out.join('\r\n'); };
   const title = nameGa(L.from) + ' 건넨 편지가 열리는 날';
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//vvy studio//ondo//KO', 'BEGIN:VEVENT', 'UID:' + L.id + '@vvy-studio.github.io', 'DTSTAMP:' + stamp,
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//vvy studio//ondo//KO', 'BEGIN:VEVENT', 'UID:' + L.id.replace(/[^A-Za-z0-9_-]/g, '') + '@vvy-studio.github.io', 'DTSTAMP:' + stamp,
     'DTSTART;VALUE=DATE:' + ymd(y, m, d), 'DTEND;VALUE=DATE:' + ymd(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate()),
     'SUMMARY:' + esc(title), 'DESCRIPTION:' + esc('이 링크로 편지를 열어 봐: ' + location.href), 'URL:' + location.href,
     'BEGIN:VALARM', 'TRIGGER:PT9H', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(title), 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].map(fold).join('\r\n');
