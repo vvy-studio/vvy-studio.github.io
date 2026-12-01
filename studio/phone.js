@@ -1,6 +1,6 @@
 // A small phone on vvy studio's home page that runs each app's tiny demo; copied to studio/phone.js by scripts/make_site.ts.
-// Phone(el, { start, zoom, face, demos: { key: { view: 'sc' | 'on' | 'ob' | '', name } }, onChange }) → { open(key) }.
-// Its first screen is the studio's name (a text stand-in until the studio has a logo).
+// Phone(el, { start, zoom, face, logo, demos: { key: { view: 'sc' | 'on' | 'ob' | '', name } }, onChange }) → { open(key) }.
+// Its first screen is the studio's logo (`logo`, an SVG as text; without it, the studio's name).
 (function () {
   const css = `
 .ph { width: 300px; height: 620px; border-radius: 46px; background: #1C1E23; padding: 6px; box-shadow: 0 0 0 1px rgba(0,0,0,.55), 0 18px 40px rgba(20,24,40,.10), 0 2px 6px rgba(20,24,40,.06); flex: none; user-select: none; -webkit-user-select: none; }
@@ -11,6 +11,7 @@
 .ph-v.on { opacity: 1; transform: none; pointer-events: auto; }
 .ph-home { display: grid; place-content: center; }
 .ph-logo { font-size: 30px; font-weight: 800; letter-spacing: -0.035em; }
+.ph-logo svg { display: block; width: 124px; height: auto; }
 .ph-soon { display: grid; align-content: center; justify-items: center; text-align: center; }
 .ph-soon .ph-ask { margin: 6px 0 0; }
 .ph-bar { position: absolute; z-index: 6; left: 50%; bottom: 8px; width: 110px; height: 22px; margin-left: -55px; border: 0; background: none; cursor: pointer; }
@@ -59,7 +60,7 @@
     el.classList.add('ph');
     if (opts.zoom) el.style.zoom = opts.zoom;
     el.innerHTML = `<div class="ph-s"><span class="ph-time">9:41</span><div class="ph-island"></div>
-<div class="ph-v ph-home" data-v="home"><span class="ph-logo">vvy studio</span></div>
+<div class="ph-v ph-home" data-v="home"><span class="ph-logo">${opts.logo || 'vvy studio'}</span></div>
 <div class="ph-v ph-sc" data-v="sc"><p class="ph-t">Stage 1</p><p class="ph-ask">고양이를 끌어서 세 칸을 채워 보세요.</p>
 <div class="ph-board"><span class="ph-clue">3</span><div class="ph-track"><div class="ph-cat"><div class="ph-head"></div></div></div></div><p class="ph-ok"></p></div>
 <div class="ph-v ph-on" data-v="on"><p class="ph-date"></p><p class="ph-t">오늘 마음은 몇 도였어?</p>

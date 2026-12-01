@@ -38,7 +38,7 @@
   };
   const start = byKey[new URLSearchParams(location.search).get('open')] ? new URLSearchParams(location.search).get('open') : 'home';
   const p = Phone(ph, {
-    start, zoom: innerWidth < 760 ? 0.9 : 1, face: DATA.face,
+    start, zoom: innerWidth < 760 ? 0.9 : 1, face: DATA.face, logo: DATA.logo,
     demos: Object.fromEntries(DATA.apps.map(a => [a.k, { view: a.demo, name: a.name }])),
     onChange: n => {
       document.querySelectorAll('[data-o]').forEach(t => t.classList.toggle('on', t.dataset.o === n));

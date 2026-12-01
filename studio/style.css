@@ -19,6 +19,7 @@ main { --ease: cubic-bezier(.22, 1, .36, 1); --t: .6s; --dl: 0s; --dp: 0s; --ds:
 main[data-go="ab"] { --dp: .1s; --ds: .2s; --dso: .26s; }
 main[data-go="ba"] { --dp: .08s; --dl: .14s; --sot: .18s; }
 .mark { font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.mark svg { display: block; height: 26px; width: auto; }
 .lbl { font-size: 13px; color: var(--sub); }
 .links { display: flex; gap: 16px; font-size: 13px; }
 .t { background: #fff; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
