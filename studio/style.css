@@ -35,7 +35,8 @@ main[data-go="ba"] { --dp: .08s; --dl: .14s; --sot: .18s; }
 .app .dd, .app .chip { display: none; }
 [data-o].on { background: var(--ink); color: #fff; }
 [data-o].on .c, [data-o].on .dd { color: #B9BEC8; }
-.chip { font-size: 11.5px; border: 1px solid currentColor; border-radius: 99px; padding: 1px 10px; opacity: .6; white-space: nowrap; }
+.chip { font-size: 11.5px; border: 1px solid currentColor; border-radius: 99px; padding: 1px 10px; opacity: .6; white-space: nowrap; color: inherit; text-decoration: none; }
+a.chip:hover { opacity: 1; }
 .next { background: none; border: 1.5px dashed #C3C8D0; padding: 14px; justify-content: center; align-items: center; text-align: center; }
 .bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; height: 56px; padding: 0 22px; white-space: nowrap; }
 .bar b { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
@@ -53,7 +54,7 @@ main:not(.s-a) #hint { display: none; }
 .rb { width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--surf); cursor: pointer; font-size: 14px; line-height: 1; flex: none; padding: 0; }
 .row { flex: 1; min-height: 0; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; scroll-padding: 0 14px; user-select: none; -webkit-user-select: none; }
 .row::-webkit-scrollbar { display: none; }
-.row img { height: 100%; aspect-ratio: 1290 / 2796; flex: none; border-radius: 10px; scroll-snap-align: start; display: block; background: var(--surf); outline: 1px solid var(--line); outline-offset: -1px; -webkit-user-drag: none; }
+.row img { height: 100%; aspect-ratio: 1290 / 2796; object-fit: cover; flex: none; border-radius: 10px; scroll-snap-align: start; display: block; background: var(--surf); outline: 1px solid var(--line); outline-offset: -1px; -webkit-user-drag: none; }
 .row img.in { animation: shot-in .55s var(--ease) backwards; animation-delay: calc(var(--d0, 0s) + var(--i) * 55ms); }
 .s-b .row img { cursor: zoom-in; }
 .s-c .row { cursor: grab; }
@@ -84,12 +85,13 @@ main:not(.s-a) .hero { cursor: pointer; }
   .app .ico { transition: width var(--t) var(--ease) var(--dl), height var(--t) var(--ease) var(--dl), transform var(--t) var(--ease) var(--dl), translate .3s var(--ease); }
   .app .tx { transition: opacity .3s var(--dl); }
   .app b { transition: font-size var(--t) var(--ease) var(--dl); }
-  .app .chip { display: block; position: absolute; top: 14px; right: 14px; opacity: 0; transition: opacity .3s var(--dl); }
+  .app .chip { display: block; position: absolute; top: 14px; right: 14px; opacity: 0; pointer-events: none; transition: opacity .3s var(--dl); }
   .big .ico { width: 44px; height: 44px; }
   .big b { font-size: 17px; }
   .big .c { display: none; }
   .big .dd { display: block; font-size: 12.5px; line-height: 1.4; color: var(--sub); white-space: normal; text-wrap: balance; }
-  .big .chip { opacity: .6; }
+  .big .chip { opacity: .6; pointer-events: auto; }
+  .big a.chip:hover { opacity: 1; }
   .mini .tx { opacity: 0; position: absolute; pointer-events: none; }
   .s-b .mini .ico { transform: translateY(36px); }
   .s-c .app { padding: 12.75px; border-radius: 16px; }
@@ -97,7 +99,9 @@ main:not(.s-a) .hero { cursor: pointer; }
   .next { transition: border-radius var(--t) var(--ease) var(--dl); }
   .s-c .next { border-radius: 16px; }
   .next span { transition: opacity .3s; }
-  .s-c .next span { opacity: 0; }
+  .s-c .next span, .next.hush span { opacity: 0; }
+  /* A released app's App Store link sits on its grown tile here; the narrow screenshot header has no room for it. */
+  .sh .as { display: none; }
   .bar { margin-top: 12px; flex: none; transition: padding var(--t) var(--ease) var(--dl); }
   .bar b { transition: font-size var(--t) var(--ease) var(--dl); }
   .s-c .bar { padding: 0 18px; gap: 8px; } .s-c .bar b { font-size: 13px; }
@@ -125,6 +129,7 @@ main:not(.s-a) .hero { cursor: pointer; }
   .app { order: -3; flex-direction: row; align-items: center; gap: 12px; scroll-margin-top: 14px; transition: scale .2s var(--ease); }
   .app:active { scale: .97; }
   .app .tx { margin: 0; }
+  .app.wide { grid-column: span 2; }
   .next { display: none; }
   .foot { padding: 8px 0 4px; }
 }

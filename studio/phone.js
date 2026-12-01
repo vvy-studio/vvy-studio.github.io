@@ -1,5 +1,5 @@
 // A small phone on vvy studio's home page that runs each app's tiny demo; copied to studio/phone.js by scripts/make_site.ts.
-// Phone(el, { start, zoom, face, demos: { key: { view: 'sc' | 'on' | '', name } }, onChange }) → { open(key) }.
+// Phone(el, { start, zoom, face, demos: { key: { view: 'sc' | 'on' | 'ob' | '', name } }, onChange }) → { open(key) }.
 // Its first screen is the studio's name (a text stand-in until the studio has a logo).
 (function () {
   const css = `
@@ -31,6 +31,25 @@
 .ph-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 16px; }
 .ph-week span { aspect-ratio: 1; border-radius: 8px; font-size: 9.5px; padding: 3px 5px; color: #111; }
 .ph-week .t { outline: 2px solid #111; outline-offset: 2px; }
+.ph-ob { background: #F4F5F7; }
+.ob-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.ob-n { font-size: 12px; font-weight: 700; color: #2457F5; }
+.ob-pass { border-radius: 14px; padding: 10px 14px 12px; color: #fff; background: linear-gradient(135deg, #2545AD, #4A6CD9); box-shadow: 0 6px 16px rgba(37,69,173,0.22); }
+.ob-k { font-size: 9px; letter-spacing: .12em; font-weight: 600; opacity: .8; }
+.ob-route { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.ob-route b { font-size: 24px; font-weight: 800; letter-spacing: .02em; }
+.ob-route i { flex: 1; display: grid; place-items: center; height: 16px; background: linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.45)) center / 100% 1px no-repeat; }
+.ob-route svg { width: 16px; height: 16px; fill: #fff; transform: rotate(90deg); }
+.ob-list { margin-top: 10px; background: #fff; border-radius: 14px; overflow: hidden; }
+.ob-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: 0; border-top: 1px solid #EEF0F3; background: none; font-size: 12.5px; text-align: left; cursor: pointer; }
+.ob-row:first-child { border-top: 0; }
+.ob-c { position: relative; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #C5CAD3; flex: none; transition: background .15s, border-color .15s; }
+.ob-row.on .ob-c { background: #0E1116; border-color: #0E1116; }
+.ob-row.on .ob-c::after { content: ""; position: absolute; left: 5px; top: 2px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.ob-row.on .ob-t { color: #9AA1AE; }
+.ob-row em { font-style: normal; font-size: 10.5px; font-weight: 700; margin-right: 6px; }
+.ob-row .dont { color: #C9333A; }
+.ob-row .do { color: #2457F5; }
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const stops = [[0, [46, 108, 245]], [25, [127, 163, 242]], [50, [223, 208, 195]], [75, [247, 169, 130]], [100, [251, 58, 56]]];
@@ -45,6 +64,9 @@
 <div class="ph-board"><span class="ph-clue">3</span><div class="ph-track"><div class="ph-cat"><div class="ph-head"></div></div></div></div><p class="ph-ok"></p></div>
 <div class="ph-v ph-on" data-v="on"><p class="ph-date"></p><p class="ph-t">오늘 마음은 몇 도였어?</p>
 <p class="ph-deg"></p><div class="ph-mood"><div class="ph-knob"></div></div><div class="ph-week"></div></div>
+<div class="ph-v ph-ob" data-v="ob"><div class="ob-top"><p class="ph-t">일본 여행</p><span class="ob-n"></span></div>
+<div class="ob-pass"><span class="ob-k">TRAVEL PASS · JPN</span><div class="ob-route"><b>KOR</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></i><b>JPN</b></div></div>
+<div class="ob-list"><button class="ob-row"><span class="ob-c"></span><span class="ob-t"><em class="dont">금지</em>슈도에페드린 감기약</span></button><button class="ob-row"><span class="ob-c"></span><span class="ob-t"><em class="dont">금지</em>육포·소시지</span></button><button class="ob-row"><span class="ob-c"></span><span class="ob-t"><em class="do">할 일</em>Visit Japan Web 등록</span></button></div></div>
 <div class="ph-v ph-soon" data-v="soon"><p class="ph-t"></p><p class="ph-ask">맛보기를 준비하고 있어요.</p></div>
 <button class="ph-bar" aria-label="처음 화면으로"></button></div>`;
     const q = s => el.querySelector(s);
@@ -80,6 +102,11 @@
       const move = ev => { const r = mood.getBoundingClientRect(); set(Math.round(Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width * 1.16 - 0.08)) * 100)); };
       move(e); mood.onpointermove = move; mood.onpointerup = () => mood.onpointermove = null;
     });
+    // Onboarding: tick off what to check before leaving for Japan.
+    const rows = [...el.querySelectorAll('.ob-row')], count = q('.ob-n');
+    const tally = () => { const n = rows.filter(r => r.classList.contains('on')).length; count.textContent = n === rows.length ? '다 챙겼어요!' : `${n}/${rows.length}`; };
+    rows.forEach(r => r.onclick = () => { r.classList.toggle('on'); tally(); });
+    tally();
     open(opts.start || 'home');
     return { open };
   };

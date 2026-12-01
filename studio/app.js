@@ -7,6 +7,11 @@
   const main = document.querySelector('main'), ph = document.getElementById('p'), sw = document.getElementById('sw'), box = document.getElementById('apps'), hint = document.getElementById('hint');
   const rows = [...box.children].map(r => [...r.querySelectorAll('.app')].map(t => byKey[t.dataset.o]));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  // A link to another site (an app's Notion pages, the App Store) opens in a new tab.
+  const link = (href, text, cls = '') => `<a${cls ? ` class="${cls}"` : ''} href="${esc(href)}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${text}</a>`;
+  // On a phone the app tiles sit two to a row; an odd last one takes the whole row.
+  const tiles = box.querySelectorAll('.app');
+  if (tiles.length % 2) tiles[tiles.length - 1].classList.add('wide');
   let state = 'a', sel = null, shown = null, dragged = false, wheelTo = null;
   // Track sizes for one row: w = an app tile's width; the dashed tile covers the columns that are left.
   const cols = (r, w, selW) => r.map(a => (a.k === sel && selW ? selW : w) + 'px').concat(r.length < 4 ? [(4 - r.length) * w + (3 - r.length) * 12 + 'px'] : []).join(' ');
@@ -19,6 +24,9 @@
       el.style.gridTemplateColumns = state === 'c' ? cols(r, 53.5) : state === 'b' && here ? cols(r, 68, 240) : cols(r, 111);
       el.style.height = (state === 'c' ? 60 : state === 'b' && here ? 140 : 104) + 'px';
       r.forEach((a, j) => { const t = el.children[j]; t.classList.toggle('big', state === 'b' && a.k === sel); t.classList.toggle('mini', state === 'c' || (state === 'b' && here && a.k !== sel)); });
+      // The dashed tile's words go quiet when it is too narrow for them.
+      const next = el.querySelector('.next'), w = state === 'c' ? 53.5 : state === 'b' && here ? 68 : 111;
+      if (next) next.classList.toggle('hush', (4 - r.length) * w + (3 - r.length) * 12 < 100);
     });
     const a = byKey[sel];
     if (!a) { shown = null; return; } // the old screenshots stay while their tile folds away
@@ -26,7 +34,7 @@
       shown = a.k; wheelTo = null;
       sw.innerHTML = `<div class="sh"></div><div class="row" style="--d0:${go === 'ab' ? .34 : .1}s">${a.shots.map((s, i) => `<img class="in" style="--i:${i}" src="${esc(s)}" alt="${esc(a.name)} 스크린샷 ${i + 1}" draggable="false">`).join('')}</div>`;
     }
-    sw.querySelector('.sh').innerHTML = `<b>${esc(a.name)}</b><span class="links"><a href="${esc(a.support)}">고객 지원</a><a href="${esc(a.privacy)}">개인정보</a></span><button class="rb" data-a="size" aria-label="${state === 'c' ? '스크린샷 작게' : '스크린샷 크게'}">${state === 'c' ? '↘' : '↖'}</button><button class="rb" data-a="close" aria-label="닫기">×</button>`;
+    sw.querySelector('.sh').innerHTML = `<b>${esc(a.name)}</b><span class="links">${a.store ? link(a.store, 'App Store', 'as') : ''}${link(a.support, '고객 지원')}${link(a.privacy, '개인정보')}</span><button class="rb" data-a="size" aria-label="${state === 'c' ? '스크린샷 작게' : '스크린샷 크게'}">${state === 'c' ? '↘' : '↖'}</button><button class="rb" data-a="close" aria-label="닫기">×</button>`;
   };
   const start = byKey[new URLSearchParams(location.search).get('open')] ? new URLSearchParams(location.search).get('open') : 'home';
   const p = Phone(ph, {
