@@ -41,6 +41,7 @@ a.chip:hover { opacity: 1; }
 .next { background: none; border: 1.5px dashed #C3C8D0; padding: 14px; justify-content: center; align-items: center; text-align: center; }
 .bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; height: 56px; padding: 0 22px; white-space: nowrap; }
 .bar b { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.bar .role { font-weight: 400; color: var(--sub); margin-left: 2px; }
 .bar a { color: inherit; text-decoration: none; }
 .bar a:hover { text-decoration: underline; text-decoration-color: #C9CDD4; }
 .phone { align-items: center; gap: 12px; padding: 23px 0; }
@@ -76,6 +77,10 @@ main:not(.s-a) .hero { cursor: pointer; }
   .foot { grid-column: 1 / -1; }
   .l { display: flex; flex-direction: column; min-height: 600px; min-width: 0; }
   .hero { flex: 1 1 auto; min-height: 300px; transition: min-height var(--t) var(--ease) var(--dl), padding var(--t) var(--ease) var(--dl); }
+  /* The logo and the words sit together in the middle of the tile, so its spare height goes evenly above and below. */
+  .hero { justify-content: center; }
+  .push { margin-top: 32px; transition: margin-top var(--t) var(--ease) var(--dl); }
+  .s-c .push { margin-top: 24px; }
   .hero h1 { font-size: 60px; white-space: nowrap; transition: font-size var(--t) var(--ease) var(--dl); }
   .about { font-size: 16px; margin-top: 14px; transition: font-size var(--t) var(--ease) var(--dl); }
   .s-b .hero { min-height: 270px; } .s-b .hero h1 { font-size: 54px; }
@@ -106,6 +111,7 @@ main:not(.s-a) .hero { cursor: pointer; }
   .bar { margin-top: 12px; flex: none; transition: padding var(--t) var(--ease) var(--dl); }
   .bar b { transition: font-size var(--t) var(--ease) var(--dl); }
   .s-c .bar { padding: 0 18px; gap: 8px; } .s-c .bar b { font-size: 13px; }
+  .s-c .bar .role { display: none; } /* the narrow column has room for the names only */
   .r { display: flex; flex-direction: column; min-width: 0; height: 600px; position: sticky; top: 24px; align-self: start; }
   .phone { flex: none; height: 600px; transition: height var(--t) var(--ease) var(--dp), padding var(--t) var(--ease) var(--dp), opacity .3s var(--dp); }
   .s-b .phone { height: 301px; padding: 16px 0; }
