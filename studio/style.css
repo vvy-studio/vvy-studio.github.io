@@ -23,7 +23,7 @@ main[data-go="ba"] { --dp: .08s; --dl: .14s; --sot: .18s; }
 .lbl { font-size: 13px; color: var(--sub); }
 .links { display: flex; gap: 16px; font-size: 13px; }
 .t { background: #fff; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
-.ico { display: block; flex: none; border-radius: 23%; }
+.ico { display: block; flex: none; border-radius: 23%; outline: 1px solid rgba(17,17,17,0.08); outline-offset: -1px; } /* the hairline keeps a white icon's edge on the white tile */
 .hero h1 { font-weight: 700; letter-spacing: -0.04em; line-height: 1.16; }
 .about { color: var(--sub); text-wrap: pretty; }
 .push { margin-top: auto; }
@@ -56,6 +56,7 @@ main:not(.s-a) #hint { display: none; }
 .rb { width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--surf); cursor: pointer; font-size: 14px; line-height: 1; flex: none; padding: 0; }
 .row { flex: 1; min-height: 0; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; scroll-padding: 0 14px; user-select: none; -webkit-user-select: none; }
 .row::-webkit-scrollbar { display: none; }
+.row .none { margin: auto; font-size: 13px; color: var(--sub); }
 .row img { height: 100%; aspect-ratio: 1290 / 2796; object-fit: cover; flex: none; border-radius: 10px; scroll-snap-align: start; display: block; background: var(--surf); outline: 1px solid var(--line); outline-offset: -1px; -webkit-user-drag: none; }
 .row img.in { animation: shot-in .55s var(--ease) backwards; animation-delay: calc(var(--d0, 0s) + var(--i) * 55ms); }
 .s-b .row img { cursor: zoom-in; }

@@ -32,9 +32,9 @@
     if (!a) { shown = null; return; } // the old screenshots stay while their tile folds away
     if (shown !== a.k) {
       shown = a.k; wheelTo = null;
-      sw.innerHTML = `<div class="sh"></div><div class="row" style="--d0:${go === 'ab' ? .34 : .1}s">${a.shots.map((s, i) => `<img class="in" style="--i:${i}" src="${esc(s)}" alt="${esc(a.name)} 스크린샷 ${i + 1}" draggable="false">`).join('')}</div>`;
+      sw.innerHTML = `<div class="sh"></div><div class="row" style="--d0:${go === 'ab' ? .34 : .1}s">${a.shots.length ? a.shots.map((s, i) => `<img class="in" style="--i:${i}" src="${esc(s)}" alt="${esc(a.name)} 스크린샷 ${i + 1}" draggable="false">`).join('') : '<p class="none">아직 만드는 중이라 스크린샷이 없어요.</p>'}</div>`;
     }
-    sw.querySelector('.sh').innerHTML = `<b>${esc(a.name)}</b><span class="links">${a.store ? link(a.store, 'App Store', 'as') : ''}${link(a.support, '고객 지원')}${link(a.privacy, '개인정보')}</span><button class="rb" data-a="size" aria-label="${state === 'c' ? '스크린샷 작게' : '스크린샷 크게'}">${state === 'c' ? '↘' : '↖'}</button><button class="rb" data-a="close" aria-label="닫기">×</button>`;
+    sw.querySelector('.sh').innerHTML = `<b>${esc(a.name)}</b><span class="links">${a.store ? link(a.store, 'App Store', 'as') : ''}${a.support ? link(a.support, '고객 지원') : ''}${a.privacy ? link(a.privacy, '개인정보') : ''}</span>${a.shots.length ? `<button class="rb" data-a="size" aria-label="${state === 'c' ? '스크린샷 작게' : '스크린샷 크게'}">${state === 'c' ? '↘' : '↖'}</button>` : ''}<button class="rb" data-a="close" aria-label="닫기">×</button>`;
   };
   const start = byKey[new URLSearchParams(location.search).get('open')] ? new URLSearchParams(location.search).get('open') : 'home';
   const p = Phone(ph, {
@@ -42,7 +42,7 @@
     demos: Object.fromEntries(DATA.apps.map(a => [a.k, { view: a.demo, name: a.name }])),
     onChange: n => {
       document.querySelectorAll('[data-o]').forEach(t => t.classList.toggle('on', t.dataset.o === n));
-      const nsel = byKey[n] ? n : null, next = !nsel ? 'a' : state === 'c' ? 'c' : 'b';
+      const nsel = byKey[n] ? n : null, next = !nsel ? 'a' : state === 'c' && byKey[n].shots.length ? 'c' : 'b'; // an app with no screenshots yet opens small
       const go = state === next ? (nsel !== sel ? 'bb' : next + next) : state + next;
       sel = nsel; state = next;
       render(go);

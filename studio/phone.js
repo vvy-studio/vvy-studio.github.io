@@ -1,5 +1,5 @@
 // A small phone on vvy studio's home page that runs each app's tiny demo; copied to studio/phone.js by scripts/make_site.ts.
-// Phone(el, { start, zoom, face, logo, demos: { key: { view: 'sc' | 'on' | 'ob' | '', name } }, onChange }) → { open(key) }.
+// Phone(el, { start, zoom, face, logo, demos: { key: { view: 'sc' | 'on' | 'ob' | 'pt' | '', name } }, onChange }) → { open(key) }.
 // Its first screen is the studio's logo (`logo`, an SVG as text; without it, the studio's name).
 (function () {
   const css = `
@@ -51,10 +51,32 @@
 .ob-row em { font-style: normal; font-size: 10.5px; font-weight: 700; margin-right: 6px; }
 .ob-row .dont { color: #C9333A; }
 .ob-row .do { color: #2457F5; }
+.ph-pt { background: #F5F8FC; }
+.pt-tag { position: relative; height: 84px; border-radius: 20px; padding: 11px 16px; color: #59606A; background: linear-gradient(135deg, #F6F7F9, #C6CBD2 24%, #F1F3F5 48%, #B6BCC5 74%, #E5E8EC); box-shadow: inset 2px 2px 3px rgba(255,255,255,.34), inset -2px -3px 4px rgba(0,0,0,.13), 0 8px 18px rgba(30,35,45,.16); }
+.pt-tag b { display: block; font-size: 26px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+.pt-tag span { font-size: 11px; font-weight: 600; }
+.pt-dog { position: absolute; right: 8px; bottom: -12px; width: 64px; height: auto; }
+.pt-sw { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; padding: 9px 14px; border: 0; border-radius: 16px; background: #fff; font: inherit; font-size: 13px; font-weight: 700; color: inherit; text-align: left; cursor: pointer; box-shadow: 0 0 0 .5px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.06); }
+.pt-sw i { position: relative; flex: none; width: 40px; height: 24px; border-radius: 12px; background: #E3E6EB; transition: background .2s; }
+.pt-sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.18); transition: transform .2s; }
+.pt-see { margin-top: 8px; padding: 8px 14px 9px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 .5px rgba(16,24,40,.06), 0 4px 14px rgba(16,24,40,.06); transition: background .2s; }
+.pt-k { font-size: 10.5px; color: #9AA1AC; }
+.pt-h { font-size: 13px; font-weight: 700; margin-top: 2px; }
+.pt-p { font-size: 11.5px; color: #5F6672; }
+.ph-pt.lost .pt-sw i { background: #F0567A; }
+.ph-pt.lost .pt-sw i::after { transform: translateX(16px); }
+.ph-pt.lost .pt-see { background: #FFE3EC; }
+.ph-pt.lost .pt-h { color: #B02E56; }
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const stops = [[0, [46, 108, 245]], [25, [127, 163, 242]], [50, [223, 208, 195]], [75, [247, 169, 130]], [100, [251, 58, 56]]];
   const col = d => { for (let i = 1; i < stops.length; i++) { const [a, ca] = stops[i - 1], [b, cb] = stops[i]; if (d <= b) { const t = (d - a) / (b - a); return 'rgb(' + ca.map((v, k) => Math.round(v + (cb[k] - v) * t)).join(',') + ')'; } } };
+  // 꼬리표's puppy (petnote/src/components/pet-avatar.tsx: DieCutDog), cut out of a sticker sheet with a white edge.
+  const ears = '<ellipse cx="27" cy="46" rx="12" ry="21" transform="rotate(18 27 46)"/><ellipse cx="73" cy="46" rx="12" ry="21" transform="rotate(-18 73 46)"/><ellipse cx="50" cy="57" rx="26" ry="25"/>';
+  const dog = `<svg class="pt-dog" viewBox="-9 -2 118 108" aria-hidden="true"><g transform="translate(0 5)" stroke-linejoin="round"><g fill="rgba(16,24,40,.05)" stroke="rgba(16,24,40,.05)" stroke-width="19">${ears}</g><g fill="rgba(16,24,40,.06)" stroke="rgba(16,24,40,.06)" stroke-width="15">${ears}</g></g><g fill="#fff" stroke="#fff" stroke-width="13" stroke-linejoin="round">${ears}</g>`
+    + '<g fill="#B08159"><ellipse cx="27" cy="46" rx="12" ry="21" transform="rotate(18 27 46)"/><ellipse cx="73" cy="46" rx="12" ry="21" transform="rotate(-18 73 46)"/></g><ellipse cx="50" cy="57" rx="26" ry="25" fill="#E6C49B"/><ellipse cx="50" cy="69" rx="13" ry="9.5" fill="#F7E7D2"/>'
+    + '<g fill="#F4A9A0" opacity=".75"><ellipse cx="33" cy="63" rx="5.5" ry="3.4"/><ellipse cx="67" cy="63" rx="5.5" ry="3.4"/></g><g fill="#2A2522"><circle cx="40" cy="54" r="3.2"/><circle cx="60" cy="54" r="3.2"/><ellipse cx="50" cy="64" rx="4.8" ry="3.5"/></g><g fill="#fff"><circle cx="41.2" cy="52.8" r="1"/><circle cx="61.2" cy="52.8" r="1"/></g>'
+    + '<path d="M50 67.5v2.5M50 70c-1.5 2.4-4 2.8-6 1.6M50 70c1.5 2.4 4 2.8 6 1.6" stroke="#2A2522" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
   window.Phone = function (el, opts = {}) {
     const demos = opts.demos || {};
     el.classList.add('ph');
@@ -68,6 +90,9 @@
 <div class="ph-v ph-ob" data-v="ob"><div class="ob-top"><p class="ph-t">일본 여행</p><span class="ob-n"></span></div>
 <div class="ob-pass"><span class="ob-k">TRAVEL PASS · JPN</span><div class="ob-route"><b>KOR</b><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></i><b>JPN</b></div></div>
 <div class="ob-list"><button class="ob-row"><span class="ob-c"></span><span class="ob-t"><em class="dont">금지</em>슈도에페드린 감기약</span></button><button class="ob-row"><span class="ob-c"></span><span class="ob-t"><em class="dont">금지</em>육포·소시지</span></button><button class="ob-row"><span class="ob-c"></span><span class="ob-t"><em class="do">할 일</em>Visit Japan Web 등록</span></button></div></div>
+<div class="ph-v ph-pt" data-v="pt"><div class="pt-tag"><b>보리</b><span>푸들 · 3살 · 4.2kg</span>${dog}</div>
+<button class="pt-sw" aria-pressed="false">분실 모드<i></i></button>
+<div class="pt-see"><p class="pt-k">이름표를 찍은 사람이 보는 화면</p><p class="pt-h"></p><p class="pt-p"></p></div></div>
 <div class="ph-v ph-soon" data-v="soon"><p class="ph-t"></p><p class="ph-ask">맛보기를 준비하고 있어요.</p></div>
 <button class="ph-bar" aria-label="처음 화면으로"></button></div>`;
     const q = s => el.querySelector(s);
@@ -108,6 +133,15 @@
     const tally = () => { const n = rows.filter(r => r.classList.contains('on')).length; count.textContent = n === rows.length ? '다 챙겼어요!' : `${n}/${rows.length}`; };
     rows.forEach(r => r.onclick = () => { r.classList.toggle('on'); tally(); });
     tally();
+    // 꼬리표: 분실 모드 changes what someone who taps the name tag sees.
+    const pt = q('.ph-pt'), sw = q('.pt-sw');
+    const lost = on => {
+      pt.classList.toggle('lost', on); sw.setAttribute('aria-pressed', on);
+      q('.pt-h').textContent = on ? '보리를 찾고 있어요' : '이름과 사진만 보여요';
+      q('.pt-p').textContent = on ? '심장약을 먹고 있어요 · 사례금 10만 원' : '전화번호와 주소는 보이지 않아요';
+    };
+    sw.onclick = () => lost(!pt.classList.contains('lost'));
+    lost(false);
     open(opts.start || 'home');
     return { open };
   };
