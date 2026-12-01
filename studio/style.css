@@ -1,0 +1,134 @@
+/* vvy studio's home page (the site root), copied to studio/style.css by scripts/make_site.ts.
+   Everything happens by the tiles resizing and pushing each other; nothing opens on top of the page.
+   s-a: tall phone on the logo.  s-b: an app is open (its tile grows, the intro gives way, the phone gets short, its
+   screenshots come in under it).  s-c: the screenshot tile is grown (left column narrows, the phone tile folds away).
+   main[data-go] names the step being taken (ab = open from the first page, ba = back to it, bc/cb = grow/shrink the
+   screenshots, bb = another app) and only sets the delays, so the tiles move one after another. */
+@font-face { font-family: "Pretendard vvy"; font-weight: 400; font-display: swap; src: url(fonts/pretendard-400.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard vvy"; font-weight: 600; font-display: swap; src: url(fonts/pretendard-600.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard vvy"; font-weight: 700; font-display: swap; src: url(fonts/pretendard-700.woff2) format("woff2"); }
+@font-face { font-family: "Pretendard vvy"; font-weight: 800; font-display: swap; src: url(fonts/pretendard-800.woff2) format("woff2"); }
+:root { --ink: #16181C; --sub: #6A707C; --line: #E7E9ED; --surf: #F4F5F7; --page: #ECEEF1; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 "Pretendard vvy", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; }
+h1, p { margin: 0; padding: 0; }
+a { color: var(--ink); text-underline-offset: 4px; text-decoration-color: #C9CDD4; }
+a:hover { text-decoration-color: currentColor; }
+button { font: inherit; color: inherit; }
+main { --ease: cubic-bezier(.22, 1, .36, 1); --t: .6s; --dl: 0s; --dp: 0s; --ds: 0s; --dso: 0s; --sot: .35s; }
+main[data-go="ab"] { --dp: .1s; --ds: .2s; --dso: .26s; }
+main[data-go="ba"] { --dp: .08s; --dl: .14s; --sot: .18s; }
+.mark { font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+.lbl { font-size: 13px; color: var(--sub); }
+.links { display: flex; gap: 16px; font-size: 13px; }
+.t { background: #fff; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.ico { display: block; flex: none; border-radius: 23%; }
+.hero h1 { font-weight: 700; letter-spacing: -0.04em; line-height: 1.16; }
+.about { color: var(--sub); text-wrap: pretty; }
+.push { margin-top: auto; }
+.app { padding: 14px; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
+.app:focus-visible, .hero:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.app .ico { width: 40px; height: 40px; }
+.app .tx { margin-top: auto; white-space: nowrap; min-width: 0; }
+.app b { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; display: block; overflow: hidden; text-overflow: ellipsis; }
+.app .c { font-size: 11.5px; color: var(--sub); line-height: 1.3; }
+.app .dd, .app .chip { display: none; }
+[data-o].on { background: var(--ink); color: #fff; }
+[data-o].on .c, [data-o].on .dd { color: #B9BEC8; }
+.chip { font-size: 11.5px; border: 1px solid currentColor; border-radius: 99px; padding: 1px 10px; opacity: .6; white-space: nowrap; }
+.next { background: none; border: 1.5px dashed #C3C8D0; padding: 14px; justify-content: center; align-items: center; text-align: center; }
+.bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; height: 56px; padding: 0 22px; white-space: nowrap; }
+.bar b { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
+.bar a { color: inherit; text-decoration: none; }
+.bar a:hover { text-decoration: underline; text-decoration-color: #C9CDD4; }
+.phone { align-items: center; gap: 12px; padding: 23px 0; }
+#p { transition: height var(--t) var(--ease) var(--dp); }
+main:not(.s-a) #p { height: 320px; }
+main:not(.s-a) #hint { display: none; }
+.shots { position: relative; padding: 0; }
+.sw { position: absolute; inset: 14px; display: flex; flex-direction: column; gap: 10px; }
+.sh { display: flex; align-items: center; gap: 8px; height: 26px; padding-left: 4px; }
+.sh b { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; flex: 1; white-space: nowrap; }
+.sh .links { font-size: 12.5px; gap: 12px; white-space: nowrap; }
+.rb { width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--surf); cursor: pointer; font-size: 14px; line-height: 1; flex: none; padding: 0; }
+.row { flex: 1; min-height: 0; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 0 -14px; padding: 0 14px; scroll-padding: 0 14px; user-select: none; -webkit-user-select: none; }
+.row::-webkit-scrollbar { display: none; }
+.row img { height: 100%; aspect-ratio: 1290 / 2796; flex: none; border-radius: 10px; scroll-snap-align: start; display: block; background: var(--surf); outline: 1px solid var(--line); outline-offset: -1px; -webkit-user-drag: none; }
+.row img.in { animation: shot-in .55s var(--ease) backwards; animation-delay: calc(var(--d0, 0s) + var(--i) * 55ms); }
+.s-b .row img { cursor: zoom-in; }
+.s-c .row { cursor: grab; }
+.row.drag, .row.drag img { cursor: grabbing; }
+.foot { text-align: center; font-size: 12.5px; color: var(--sub); }
+main:not(.s-a) .hero { cursor: pointer; }
+.nojs { grid-column: 1 / -1; display: grid; gap: 8px; }
+/* The first look: tiles settle one after another, the logo comes last. Only "backwards" fill, so nothing stays pinned afterwards. */
+.intro .t { animation: rise .7s var(--ease) backwards; animation-delay: var(--in, 0s); }
+.intro .ph-logo { animation: rise .8s var(--ease) .62s backwards; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes shot-in { from { opacity: 0; transform: translateY(14px); } }
+.pre, .pre * { transition: none !important; }
+@media (min-width: 761px) {
+  body { min-height: 100vh; display: grid; place-items: center; }
+  main { display: grid; grid-template-columns: 480px 316px; column-gap: 12px; row-gap: 12px; padding: 24px; transition: grid-template-columns var(--t) var(--ease); }
+  main.s-c { grid-template-columns: 250px 546px; }
+  .foot { grid-column: 1 / -1; }
+  .l { display: flex; flex-direction: column; min-height: 600px; min-width: 0; }
+  .hero { flex: 1 1 auto; min-height: 300px; transition: min-height var(--t) var(--ease) var(--dl), padding var(--t) var(--ease) var(--dl); }
+  .hero h1 { font-size: 60px; white-space: nowrap; transition: font-size var(--t) var(--ease) var(--dl); }
+  .about { font-size: 16px; margin-top: 14px; transition: font-size var(--t) var(--ease) var(--dl); }
+  .s-b .hero { min-height: 270px; } .s-b .hero h1 { font-size: 54px; }
+  .s-c .hero { min-height: 150px; padding: 18px; } .s-c .hero h1 { font-size: 34px; } .s-c .about { font-size: 13.5px; }
+  .arow { display: grid; grid-template-columns: repeat(4, 111px); height: 104px; column-gap: 12px; margin-top: 12px; transition: grid-template-columns var(--t) var(--ease) var(--dl), height var(--t) var(--ease) var(--dl); }
+  .app { transition: background .2s, color .2s, padding var(--t) var(--ease) var(--dl), border-radius var(--t) var(--ease) var(--dl), scale .2s var(--ease); }
+  .app:active { scale: .97; }
+  .app .ico { transition: width var(--t) var(--ease) var(--dl), height var(--t) var(--ease) var(--dl), transform var(--t) var(--ease) var(--dl), translate .3s var(--ease); }
+  .app .tx { transition: opacity .3s var(--dl); }
+  .app b { transition: font-size var(--t) var(--ease) var(--dl); }
+  .app .chip { display: block; position: absolute; top: 14px; right: 14px; opacity: 0; transition: opacity .3s var(--dl); }
+  .big .ico { width: 44px; height: 44px; }
+  .big b { font-size: 17px; }
+  .big .c { display: none; }
+  .big .dd { display: block; font-size: 12.5px; line-height: 1.4; color: var(--sub); white-space: normal; text-wrap: balance; }
+  .big .chip { opacity: .6; }
+  .mini .tx { opacity: 0; position: absolute; pointer-events: none; }
+  .s-b .mini .ico { transform: translateY(36px); }
+  .s-c .app { padding: 12.75px; border-radius: 16px; }
+  .s-c .app .ico { width: 28px; height: 28px; transform: translateY(3px); }
+  .next { transition: border-radius var(--t) var(--ease) var(--dl); }
+  .s-c .next { border-radius: 16px; }
+  .next span { transition: opacity .3s; }
+  .s-c .next span { opacity: 0; }
+  .bar { margin-top: 12px; flex: none; transition: padding var(--t) var(--ease) var(--dl); }
+  .bar b { transition: font-size var(--t) var(--ease) var(--dl); }
+  .s-c .bar { padding: 0 18px; gap: 8px; } .s-c .bar b { font-size: 13px; }
+  .r { display: flex; flex-direction: column; min-width: 0; height: 600px; position: sticky; top: 24px; align-self: start; }
+  .phone { flex: none; height: 600px; transition: height var(--t) var(--ease) var(--dp), padding var(--t) var(--ease) var(--dp), opacity .3s var(--dp); }
+  .s-b .phone { height: 301px; padding: 16px 0; }
+  .s-c .phone { height: 0; padding: 0; opacity: 0; }
+  .shots { flex: none; height: 0; margin-top: 0; opacity: 0; transition: height var(--t) var(--ease) var(--ds), margin-top var(--t) var(--ease) var(--ds), opacity var(--sot) var(--dso); }
+  .s-b .shots { height: 287px; margin-top: 12px; opacity: 1; }
+  .s-c .shots { height: 600px; opacity: 1; }
+  .row { scroll-snap-type: none; }
+}
+@media (hover: hover) and (min-width: 761px) {
+  .app:hover .ico { translate: 0 -2px; }
+}
+@media (max-width: 760px) {
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; }
+  .l, .apps, .arow, .info, .r { display: contents; }
+  .hero, .phone, .shots, .bar, .foot { grid-column: span 2; }
+  .hero { order: -4; min-height: 210px; padding: 20px; } .hero h1 { font-size: 30px; } .about { font-size: 15px; margin-top: 12px; } .hero .push { padding-top: 28px; }
+  .phone { order: -2; padding: 22px 0 14px; }
+  .shots { order: -2; height: 0; margin-top: -10px; opacity: 0; transition: height .5s var(--ease) var(--ds), margin-top .5s var(--ease) var(--ds), opacity var(--sot) var(--dso); }
+  .s-b .shots { height: 380px; margin-top: 0; opacity: 1; }
+  .s-c .shots { height: 640px; margin-top: 0; opacity: 1; }
+  .app { order: -3; flex-direction: row; align-items: center; gap: 12px; scroll-margin-top: 14px; transition: scale .2s var(--ease); }
+  .app:active { scale: .97; }
+  .app .tx { margin: 0; }
+  .next { display: none; }
+  .foot { padding: 8px 0 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main { --t: .01s; --dl: 0s !important; --dp: 0s !important; --ds: 0s !important; --dso: 0s !important; }
+  .intro .t, .intro .ph-logo, .row img.in { animation: none; }
+}
