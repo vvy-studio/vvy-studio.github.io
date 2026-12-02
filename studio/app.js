@@ -15,6 +15,12 @@
   let state = 'a', sel = null, shown = null, dragged = false, wheelTo = null;
   // Track sizes for one row: w = an app tile's width; the dashed tile covers the columns that are left.
   const cols = (r, w, selW) => r.map(a => (a.k === sel && selW ? selW : w) + 'px').concat(r.length < 4 ? [(4 - r.length) * w + (3 - r.length) * 12 + 'px'] : []).join(' ');
+  // Screenshots load ahead, so a first tap does not wait on them: each file is fetched and decoded once (`warm`).
+  // Each shot has a small file (`s`, for the screenshot tile) and a large one (`l`, for the enlarged tile).
+  const warmed = {};
+  const warm = url => warmed[url] || (warmed[url] = Object.assign(new Image(), { src: url }).decode().catch(() => {}));
+  const warmApp = (a, size = 's') => Promise.all(a.shots.map(s => warm(s[size])));
+  const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 200)))(fn);
   const render = go => {
     main.dataset.go = go;
     main.classList.remove('s-a', 's-b', 's-c');
@@ -32,8 +38,15 @@
     if (!a) { shown = null; return; } // the old screenshots stay while their tile folds away
     if (shown !== a.k) {
       shown = a.k; wheelTo = null;
-      sw.innerHTML = `<div class="sh"></div><div class="row" style="--d0:${go === 'ab' ? .34 : .1}s">${a.shots.length ? a.shots.map((s, i) => `<img class="in" style="--i:${i}" src="${esc(s)}" alt="${esc(a.name)} 스크린샷 ${i + 1}" draggable="false">`).join('') : '<p class="none">아직 만드는 중이라 스크린샷이 없어요.</p>'}</div>`;
+      sw.innerHTML = `<div class="sh"></div><div class="row" style="--d0:${go === 'ab' ? .34 : .1}s">${a.shots.length ? a.shots.map((s, i) => `<span class="sl wait" style="--i:${i}"><img src="${esc(state === 'c' ? s.l : s.s)}" alt="${esc(a.name)} 스크린샷 ${i + 1}" draggable="false" decoding="async"></span>`).join('') : '<p class="none">아직 만드는 중이라 스크린샷이 없어요.</p>'}</div>`;
+      // The slots always come in at once, so the tile moves on the tap. A picture that is not ready yet shimmers in its
+      // slot and fades in when it is; usually it already is (see `warm`), and no shimmer shows.
+      sw.querySelectorAll('.row img').forEach(img => { const ready = () => img.parentNode.classList.remove('wait'); img.decode().then(ready, ready); });
+      // Its large files next, while the tile is small, so enlarging it is instant.
+      if (state !== 'c') warmApp(a).then(() => idle(() => warmApp(a, 'l')));
     }
+    // Enlarged: each small file gives way to its large one once that is decoded.
+    if (state === 'c') sw.querySelectorAll('.row img').forEach((img, i) => { const l = a.shots[i].l; if (img.getAttribute('src') !== l) warm(l).then(() => { if (img.isConnected) img.src = l; }); });
     sw.querySelector('.sh').innerHTML = `<b>${esc(a.name)}</b><span class="links">${a.store ? link(a.store, 'App Store', 'as') : ''}${a.support ? link(a.support, '고객 지원') : ''}${a.privacy ? link(a.privacy, '개인정보') : ''}</span>${a.shots.length ? `<button class="rb" data-a="size" aria-label="${state === 'c' ? '스크린샷 작게' : '스크린샷 크게'}">${state === 'c' ? '↘' : '↖'}</button>` : ''}<button class="rb" data-a="close" aria-label="닫기">×</button>`;
   };
   const start = byKey[new URLSearchParams(location.search).get('open')] ? new URLSearchParams(location.search).get('open') : 'home';
@@ -68,7 +81,7 @@
     if (dragged || e.target.closest('a')) return;
     const b = e.target.closest('[data-a]');
     if (b && b.dataset.a === 'close') return p.open('home');
-    if (b || (state === 'b' && e.target.closest('.row img'))) { const go = state === 'c' ? 'cb' : 'bc'; state = state === 'c' ? 'b' : 'c'; render(go); }
+    if (b || (state === 'b' && e.target.closest('.row .sl'))) { const go = state === 'c' ? 'cb' : 'bc'; state = state === 'c' ? 'b' : 'c'; render(go); }
   });
   // Screenshots scroll sideways with a plain mouse wheel (eased), and can be dragged with the mouse.
   sw.addEventListener('wheel', e => {
@@ -124,9 +137,27 @@
     requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('pre')));
   };
   fit(); addEventListener('resize', fit);
-  // First look, in order: intro tile, phone tile, app tiles, then the two bars.
-  const order = [document.querySelector('.hero'), document.querySelector('.phone'), ...box.querySelectorAll('.t'), ...document.querySelectorAll('.bar')];
-  order.forEach((el, i) => el.style.setProperty('--in', (i * 0.06).toFixed(2) + 's'));
+  // First look, like Lego blocks (the user, 2026-12-02): each tile slides in from just outside the window on its own
+  // lane and never through another. The intro comes down from the top, the app tiles from the left with the rightmost
+  // first (꼬리표), so each stops beside the one before it, the phone from the right, the two bars together from below,
+  // and the logo comes last. Each tile gets its start (--fx, --fy, in the page's unzoomed px) and its delay (--in).
+  // A group (the two bars) moves as one block: every member starts the same distance away, the farthest member's.
+  const lane = (els, dir, delay) => {
+    const z = parseFloat(main.style.zoom) || 1, m = 24;
+    const away = els.map(el => { const r = el.getBoundingClientRect(); return dir === 'l' ? Math.max(r.right, r.width) : dir === 'r' ? Math.max(innerWidth - r.left, r.width) : dir === 't' ? Math.max(r.bottom, r.height) : Math.max(innerHeight - r.top, r.height); });
+    const d = (Math.max(...away) + m) / z * (dir === 'l' || dir === 't' ? -1 : 1);
+    els.forEach(el => { el.style.setProperty('--fx', (dir === 'l' || dir === 'r' ? d : 0).toFixed(1) + 'px'); el.style.setProperty('--fy', (dir === 't' || dir === 'b' ? d : 0).toFixed(1) + 'px'); el.style.setProperty('--in', delay + 's'); });
+  };
+  lane([document.querySelector('.hero')], 't', 0);
+  lane([document.querySelector('.phone')], 'r', 0.2);
+  [...box.children].forEach(row => [...row.querySelectorAll('.app, .next')].reverse().forEach((el, i) => lane([el], 'l', +(0.1 + i * 0.13).toFixed(2))));
+  lane([...document.querySelectorAll('.bar')], 'b', 0.35);
   main.classList.add('intro');
-  setTimeout(() => main.classList.remove('intro'), 2000);
+  setTimeout(() => main.classList.remove('intro'), 2100);
+  // A pointer over a tile (or a finger on it, or keyboard focus) starts its screenshots before the tap lands.
+  const ahead = e => { const t = e.target.closest && e.target.closest('[data-o]'); if (t && byKey[t.dataset.o]) warmApp(byKey[t.dataset.o]); };
+  ['pointerover', 'touchstart', 'focusin'].forEach(ev => box.addEventListener(ev, ahead, { passive: true }));
+  // Every app's small screenshots start loading at once, in tile order, while the first look plays (about 2 s), so a
+  // first tap finds them ready (not on Data Saver; there the tiles above still give a head start).
+  if (!(navigator.connection && navigator.connection.saveData)) DATA.apps.forEach(a => warmApp(a));
 })();
