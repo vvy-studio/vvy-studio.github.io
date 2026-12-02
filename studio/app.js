@@ -21,7 +21,18 @@
   const warm = url => warmed[url] || (warmed[url] = Object.assign(new Image(), { src: url }).decode().catch(() => {}));
   const warmApp = (a, size = 's') => Promise.all(a.shots.map(s => warm(s[size])));
   const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 200)))(fn);
+  // The large files take over from the small ones only while nothing moves: in the open tile once they are decoded
+  // (there the two look the same), or after the enlarging if that came first. Swapped as the tiles started to grow,
+  // seven new pictures at once cost the enlarging its first, fastest frames (the user, 2026-12-02: 확대할 때 버벅).
+  let moved = 0;
+  const sharpen = a => {
+    const wait = moved + 750 - performance.now();
+    if (wait > 0) return void setTimeout(() => sharpen(a), wait);
+    if (shown !== a.k) return;
+    sw.querySelectorAll('.row img').forEach((img, i) => { const l = a.shots[i] && a.shots[i].l; if (l && img.getAttribute('src') !== l) img.src = l; });
+  };
   const render = go => {
+    moved = performance.now();
     main.dataset.go = go;
     main.classList.remove('s-a', 's-b', 's-c');
     main.classList.add('s-' + state);
@@ -38,15 +49,15 @@
     if (!a) { shown = null; return; } // the old screenshots stay while their tile folds away
     if (shown !== a.k) {
       shown = a.k; wheelTo = null;
-      sw.innerHTML = `<div class="sh"></div><div class="row" style="--d0:${go === 'ab' ? .34 : .1}s">${a.shots.length ? a.shots.map((s, i) => `<span class="sl wait" style="--i:${i}"><img src="${esc(state === 'c' ? s.l : s.s)}" alt="${esc(a.name)} 스크린샷 ${i + 1}" draggable="false" decoding="async"></span>`).join('') : '<p class="none">아직 만드는 중이라 스크린샷이 없어요.</p>'}</div>`;
+      sw.innerHTML = `<div class="sh"></div><div class="row" style="--d0:${go === 'ab' ? .34 : .1}s">${a.shots.length ? a.shots.map((s, i) => `<span class="sl wait" style="--i:${i}"><img src="${esc(s.s)}" alt="${esc(a.name)} 스크린샷 ${i + 1}" draggable="false" decoding="async"></span>`).join('') : '<p class="none">아직 만드는 중이라 스크린샷이 없어요.</p>'}</div>`;
       // The slots always come in at once, so the tile moves on the tap. A picture that is not ready yet shimmers in its
       // slot and fades in when it is; usually it already is (see `warm`), and no shimmer shows.
       sw.querySelectorAll('.row img').forEach(img => { const ready = () => img.parentNode.classList.remove('wait'); img.decode().then(ready, ready); });
-      // Its large files next, while the tile is small, so enlarging it is instant.
-      if (state !== 'c') warmApp(a).then(() => idle(() => warmApp(a, 'l')));
+      // Its large files next, while the tile is small, put in place while it stands still (`sharpen`), so the
+      // enlarging only has to grow pictures that are already there.
+      warmApp(a).then(() => idle(() => warmApp(a, 'l').then(() => sharpen(a))));
     }
-    // Enlarged: each small file gives way to its large one once that is decoded.
-    if (state === 'c') sw.querySelectorAll('.row img').forEach((img, i) => { const l = a.shots[i].l; if (img.getAttribute('src') !== l) warm(l).then(() => { if (img.isConnected) img.src = l; }); });
+    if (state === 'c') warmApp(a, 'l').then(() => sharpen(a));
     sw.querySelector('.sh').innerHTML = `<b>${esc(a.name)}</b><span class="links">${a.store ? link(a.store, 'App Store', 'as') : ''}${a.support ? link(a.support, '고객 지원') : ''}${a.privacy ? link(a.privacy, '개인정보') : ''}</span>${a.shots.length ? `<button class="rb" data-a="size" aria-label="${state === 'c' ? '스크린샷 작게' : '스크린샷 크게'}">${state === 'c' ? '↘' : '↖'}</button>` : ''}<button class="rb" data-a="close" aria-label="닫기">×</button>`;
   };
   const start = byKey[new URLSearchParams(location.search).get('open')] ? new URLSearchParams(location.search).get('open') : 'home';
