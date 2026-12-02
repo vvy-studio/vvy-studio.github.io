@@ -148,16 +148,29 @@
     const d = (Math.max(...away) + m) / z * (dir === 'l' || dir === 't' ? -1 : 1);
     els.forEach(el => { el.style.setProperty('--fx', (dir === 'l' || dir === 'r' ? d : 0).toFixed(1) + 'px'); el.style.setProperty('--fy', (dir === 't' || dir === 'b' ? d : 0).toFixed(1) + 'px'); el.style.setProperty('--in', delay + 's'); });
   };
-  lane([document.querySelector('.hero')], 't', 0);
-  lane([document.querySelector('.phone')], 'r', 0.2);
-  [...box.children].forEach(row => [...row.querySelectorAll('.app, .next')].reverse().forEach((el, i) => lane([el], 'l', +(0.1 + i * 0.13).toFixed(2))));
-  lane([...document.querySelectorAll('.bar')], 'b', 0.35);
-  main.classList.add('intro');
-  setTimeout(() => main.classList.remove('intro'), 2100);
+  // The page is hidden until now (html.wait, from the head), so it is never seen whole first and then again flying in.
+  // The first look waits for the first view's fonts (at most a second), so no text changes shape on the way in. If the
+  // head's 3 s limit has shown the page already, it stays as it is: no first look over a page that is up.
+  const root = document.documentElement;
+  const begin = () => {
+    if (!root.classList.contains('wait')) return;
+    fit();
+    lane([document.querySelector('.hero')], 't', 0);
+    lane([document.querySelector('.phone')], 'r', 0.2);
+    [...box.children].forEach(row => [...row.querySelectorAll('.app, .next')].reverse().forEach((el, i) => lane([el], 'l', +(0.1 + i * 0.13).toFixed(2))));
+    lane([...document.querySelectorAll('.bar')], 'b', 0.35);
+    main.classList.add('intro');
+    root.classList.remove('wait');
+    setTimeout(() => main.classList.remove('intro'), 2100);
+  };
+  const fonts = document.fonts ? Promise.all([400, 600, 700].map(w => document.fonts.load(`${w} 16px "Pretendard vvy"`))).catch(() => {}) : Promise.resolve();
+  Promise.race([fonts, new Promise(r => setTimeout(r, 1000))]).then(() => requestAnimationFrame(begin));
   // A pointer over a tile (or a finger on it, or keyboard focus) starts its screenshots before the tap lands.
   const ahead = e => { const t = e.target.closest && e.target.closest('[data-o]'); if (t && byKey[t.dataset.o]) warmApp(byKey[t.dataset.o]); };
   ['pointerover', 'touchstart', 'focusin'].forEach(ev => box.addEventListener(ev, ahead, { passive: true }));
-  // Every app's small screenshots start loading at once, in tile order, while the first look plays (about 2 s), so a
-  // first tap finds them ready (not on Data Saver; there the tiles above still give a head start).
-  if (!(navigator.connection && navigator.connection.saveData)) DATA.apps.forEach(a => warmApp(a));
+  // Every app's small screenshots start loading, in tile order, once the page's own pictures and fonts are in (so they
+  // do not hold up the icons or the type on a slow line), while the first look plays, so a first tap finds them ready
+  // (not on Data Saver; there the tiles above still give a head start).
+  const preload = () => { if (!(navigator.connection && navigator.connection.saveData)) DATA.apps.forEach(a => warmApp(a)); };
+  if (document.readyState === 'complete') preload(); else addEventListener('load', preload, { once: true });
 })();
