@@ -156,9 +156,15 @@ export function scrambleBytes(bytes          )           {
 /** The data part of a link for a letter (what follows the `#`). */
 export const encodeLink = (letter            )         => LINK_VERSION + toB64u(scrambleBytes(packText(JSON.stringify(letter))));
 
+/**
+ * The longest link data read: a letter at its longest (3,000 characters) makes about 7,500. Anything far longer is
+ * not a letter, and is turned away before it is unpacked (2026-11-30 review: a huge paste could stall the app).
+ */
+const LINK_MAX = 20000;
+
 /** The letter in a link's data, unchecked (the app checks every field, lib/handoff.ts); null when it is not one. */
 export function decodeLink(data        )                                 {
-  if (!data.startsWith(LINK_VERSION)) return null;
+  if (!data.startsWith(LINK_VERSION) || data.length > LINK_MAX) return null;
   const bytes = fromB64u(data.slice(LINK_VERSION.length));
   if (!bytes) return null;
   try {
@@ -186,14 +192,19 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
 // The letter, read and checked here in the browser; nothing of it is sent anywhere.
-const isKey = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+// A real day between 2000 and 2100, as the app's isDayKey (2026-11-30 review: "2026-02-31" passed here).
+const isKey = v => {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const [y, m, d] = v.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d));
+  return y >= 2000 && y <= 2100 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+};
 const str = (v, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : '');
 // A look's key must be one of its own, never a name every object has (constructor, toString…).
 const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const data = findLinkData(location.hash);
 const raw = data ? decodeLink(data) : null;
 const L = raw && typeof raw.b === 'string' && raw.b.trim() && isKey(raw.o) && isKey(raw.w) ? {
-  from: str(raw.f, 12) || '누군가', to: str(raw.t, 12), wrote: raw.w, opens: raw.o, at: typeof raw.a === 'number' ? raw.a : null,
+  from: str(raw.f, 12) || '누군가', to: str(raw.t, 12), wrote: raw.w, opens: raw.o, at: typeof raw.a === 'number' && Number.isFinite(raw.a) && Math.abs(raw.a) < 8.64e15 ? raw.a : null,
   greeting: str(raw.g, 40), body: raw.b.slice(0, 3000), id: str(raw.i, 60) || raw.o,
   env: own(LOOK.env, raw.e) ? raw.e : 'white', wax: LOOK.wax.includes(raw.x) ? raw.x : 'ivory',
   paper: own(LOOK.paper, raw.p) ? raw.p : 'lines', stamp: own(LOOK.stamp, raw.s) ? raw.s : 'plane',
@@ -219,10 +230,14 @@ function aheadLabel(days        ) {
   if (days === 1) return '내일';
   if (days === 2) return '이틀 뒤';
   if (days === 3) return '사흘 뒤';
-  if (days < 100) return `${days}일 뒤`;
+  // Days up to two months, then months, then years and months (2026-11-30 review: "91일 뒤" sat over "5개월 뒤" in
+  // 편지함, and 354 and 584 days both read "1년 뒤").
+  if (days < 60) return `${days}일 뒤`;
   // 350-odd days round to 12 months, which people call a year.
   if (days < 365) { const months = Math.round(days / 30.44); return months >= 12 ? '1년 뒤' : `${months}개월 뒤`; }
-  return `${Math.floor(days / 365)}년 뒤`;
+  let years = Math.floor(days / 365.25), months = Math.round((days - years * 365.25) / 30.44);
+  if (months >= 12) { years += 1; months = 0; }
+  return months ? `${years}년 ${months}개월 뒤` : `${years}년 뒤`;
 }
 
 function envelope() {
@@ -261,7 +276,7 @@ function paper() {
 function calendar() {
   const [y, m, d] = parts(L.opens), next = new Date(Date.UTC(y, m - 1, d + 1));
   const ymd = (yy, mm, dd) => String(yy) + String(mm).padStart(2, '0') + String(dd).padStart(2, '0');
-  const esc = t => t.replace(/\r/g, '').replace(/[\;,]/g, c => '\\' + c).replace(/\n/g, '\\n');
+  const esc = t => t.replace(/\r/g, '').replace(/[\\;,]/g, c => '\\' + c).replace(/\n/g, '\\n');
   const fold = line => { const out = []; for (let i = 0; i < line.length; i += 70) out.push((i ? ' ' : '') + line.slice(i, i + 70)); return out.join('\r\n'); };
   const title = nameGa(L.from) + ' 건넨 편지가 열리는 날';
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
