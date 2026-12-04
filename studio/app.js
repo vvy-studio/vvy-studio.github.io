@@ -141,6 +141,7 @@
     const wide = innerWidth > 760;
     document.body.classList.add('pre');
     hint.textContent = wide ? '왼쪽에서 앱을 골라 보세요' : '위에서 앱을 골라 보세요';
+    hint.hidden = !DATA.apps.length; // nothing to pick while every app is hidden (make_site.ts)
     ph.style.zoom = wide ? 0.84 : 0.9;
     main.style.zoom = 1;
     const r = main.getBoundingClientRect();
