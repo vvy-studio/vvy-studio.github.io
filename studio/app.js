@@ -23,7 +23,7 @@
   const idle = fn => (window.requestIdleCallback || (f => setTimeout(f, 200)))(fn);
   // The large files take over from the small ones only while nothing moves: in the open tile once they are decoded
   // (there the two look the same), or after the enlarging if that came first. Swapped as the tiles started to grow,
-  // seven new pictures at once cost the enlarging its first, fastest frames (the user, 2026-12-02: 확대할 때 버벅).
+  // seven new pictures at once cost the enlarging its first, fastest frames (the user found it stutter, 2026-12-02).
   let moved = 0;
   const sharpen = a => {
     const wait = moved + 750 - performance.now();
