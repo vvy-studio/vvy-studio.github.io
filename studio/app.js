@@ -185,4 +185,63 @@
   // (not on Data Saver; there the tiles above still give a head start).
   const preload = () => { if (!(navigator.connection && navigator.connection.saveData)) DATA.apps.forEach(a => warmApp(a)); };
   if (document.readyState === 'complete') preload(); else addEventListener('load', preload, { once: true });
+  // Tiles on springs (the user picked this from eight candidates, 2026-12-07), so the blocks of the first look stay
+  // blocks: a mouse over a tile lifts it a little; a press pushes that tile in and its neighbours away, a press on the
+  // floor sends a wave through all of them, nearer ones first, and each settles back with a small bounce. Only each
+  // tile's `translate` and shadow move, so the layout and the first look (on `transform`) are left alone. A finger
+  // counts only when it lifts without having moved (a scroll is not a press). Presses in the phone's demo and on the
+  // screenshot row (which drags) leave the tiles still. Off when the system asks for less motion.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const TILE = '.hero, .app, .next, .bar, .phone, .shots'; // the page's tiles (not the demos' own .t)
+    const blocks = [...main.querySelectorAll(TILE)];
+    const tileOf = e => (e.target.closest && e.target.closest(TILE)) || null;
+    const S = new Map(blocks.map(el => [el, { x: 0, y: 0, vx: 0, vy: 0, lift: 0, tr: '', sh: '' }]));
+    const mouse = matchMedia('(hover: hover) and (pointer: fine)');
+    let over = null, kicks = [], raf = 0, last = 0, down = null;
+    const go = () => { if (!raf) raf = requestAnimationFrame(step); };
+    const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    // Kicks are velocities in window px/s, each starting when the wave reaches its tile.
+    const push = (x, y, hit) => {
+      const now = performance.now(), [fx, fy] = hit ? centre(hit) : [x, y];
+      for (const el of blocks) {
+        if (!el.offsetWidth) continue;
+        if (el === hit) { kicks.push({ el, vx: 0, vy: 70, at: now }); continue; }
+        const [cx, cy] = centre(el), dx = cx - fx, dy = cy - fy, d = Math.hypot(dx, dy) || 1;
+        const v = (hit ? 150 : 120) * Math.exp(-d / (hit ? 320 : 420));
+        kicks.push({ el, vx: dx / d * v, vy: dy / d * v, at: now + d / 1.1 });
+      }
+      go();
+    };
+    function step(t) {
+      raf = 0;
+      const sec = Math.min(48, last ? t - last : 16) / 1000, now = performance.now(), z = parseFloat(main.style.zoom) || 1;
+      last = t;
+      kicks = kicks.filter(k => { if (k.at > now) return true; const s = S.get(k.el); s.vx += k.vx; s.vy += k.vy; return false; });
+      let moving = kicks.length > 0;
+      for (const el of blocks) {
+        const s = S.get(el), up = el === over ? -2 : 0, lift = el === over ? 1 : 0;
+        s.vx += (-260 * s.x - 15 * s.vx) * sec; s.vy += (-260 * (s.y - up) - 15 * s.vy) * sec;
+        s.x += s.vx * sec; s.y += s.vy * sec;
+        s.lift += (lift - s.lift) * (1 - Math.exp(-sec * 1000 / 110));
+        if (Math.abs(s.x) + Math.abs(s.y - up) + Math.abs(s.vx) + Math.abs(s.vy) > .02 || Math.abs(s.lift - lift) > .005) moving = true;
+        else { s.x = 0; s.y = up; s.vx = s.vy = 0; s.lift = lift; }
+        const tr = Math.abs(s.x) + Math.abs(s.y) > .01 ? `${(s.x / z).toFixed(2)}px ${(s.y / z).toFixed(2)}px` : '';
+        const sh = s.lift > .01 ? `0 ${(4 + 8 * s.lift).toFixed(1)}px ${(16 + 18 * s.lift).toFixed(1)}px rgba(17,22,40,${(.1 * s.lift).toFixed(3)})` : '';
+        if (s.tr !== tr) el.style.translate = s.tr = tr;
+        if (s.sh !== sh) el.style.boxShadow = s.sh = sh;
+      }
+      if (moving) go(); else last = 0;
+    }
+    const still = e => e.target.closest && e.target.closest('#p, .sw .row');
+    main.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && mouse.matches) { over = tileOf(e); go(); } });
+    main.addEventListener('pointerleave', () => { over = null; go(); });
+    addEventListener('pointerdown', e => {
+      if (e.button || still(e)) return;
+      const hit = tileOf(e);
+      if (e.pointerType === 'mouse') push(e.clientX, e.clientY, hit);
+      else down = { x: e.clientX, y: e.clientY, at: performance.now(), hit };
+    }, { passive: true });
+    addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10 && performance.now() - down.at < 600) push(down.x, down.y, down.hit); down = null; }, { passive: true });
+    addEventListener('pointercancel', () => { down = null; });
+  }
 })();
