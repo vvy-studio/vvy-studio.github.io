@@ -142,7 +142,7 @@
     document.body.classList.add('pre');
     hint.textContent = wide ? '왼쪽에서 앱을 골라 보세요' : '위에서 앱을 골라 보세요';
     hint.hidden = !DATA.apps.length; // nothing to pick while every app is hidden (make_site.ts)
-    ph.style.zoom = wide ? 0.84 : 0.9;
+    ph.style.zoom = wide ? 600 / 620 : 0.9; // wide: the phone (620 tall) fills the 600 px column
     main.style.zoom = 1;
     const r = main.getBoundingClientRect();
     main.style.zoom = wide ? Math.max(1, Math.min(innerWidth / r.width, innerHeight / r.height, 1.5)) : 1;
@@ -185,39 +185,24 @@
   // (not on Data Saver; there the tiles above still give a head start).
   const preload = () => { if (!(navigator.connection && navigator.connection.saveData)) DATA.apps.forEach(a => warmApp(a)); };
   if (document.readyState === 'complete') preload(); else addEventListener('load', preload, { once: true });
-  // Tiles on springs (the user picked this from eight candidates, 2026-12-07), so the blocks of the first look stay
-  // blocks: a mouse over a tile lifts it a little; a press pushes that tile in and its neighbours away, a press on the
-  // floor sends a wave through all of them, nearer ones first, and each settles back with a small bounce. Only each
-  // tile's `translate` and shadow move, so the layout and the first look (on `transform`) are left alone. A finger
-  // counts only when it lifts without having moved (a scroll is not a press). Presses in the phone's demo and on the
-  // screenshot row (which drags) leave the tiles still. Off when the system asks for less motion.
+  // Tiles that lift: a mouse over a tile lifts it a little, with a soft shadow, and it settles back on a spring when
+  // the mouse leaves. (2026-12-07 the user picked "springy blocks", where a press also pushed the neighbours and a
+  // press on the floor sent a wave through them; 2026-12-08 they asked to keep only the lift, as the dawn floor now
+  // carries the page's motion.) Only each tile's `translate` and shadow move, so the layout and the first look (on
+  // `transform`) are left alone. Mouse only; off when the system asks for less motion.
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const TILE = '.hero, .app, .next, .bar, .phone, .shots'; // the page's tiles (not the demos' own .t)
     const blocks = [...main.querySelectorAll(TILE)];
     const tileOf = e => (e.target.closest && e.target.closest(TILE)) || null;
     const S = new Map(blocks.map(el => [el, { x: 0, y: 0, vx: 0, vy: 0, lift: 0, tr: '', sh: '' }]));
     const mouse = matchMedia('(hover: hover) and (pointer: fine)');
-    let over = null, kicks = [], raf = 0, last = 0, down = null;
+    let over = null, raf = 0, last = 0;
     const go = () => { if (!raf) raf = requestAnimationFrame(step); };
-    const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-    // Kicks are velocities in window px/s, each starting when the wave reaches its tile.
-    const push = (x, y, hit) => {
-      const now = performance.now(), [fx, fy] = hit ? centre(hit) : [x, y];
-      for (const el of blocks) {
-        if (!el.offsetWidth) continue;
-        if (el === hit) { kicks.push({ el, vx: 0, vy: 70, at: now }); continue; }
-        const [cx, cy] = centre(el), dx = cx - fx, dy = cy - fy, d = Math.hypot(dx, dy) || 1;
-        const v = (hit ? 150 : 120) * Math.exp(-d / (hit ? 320 : 420));
-        kicks.push({ el, vx: dx / d * v, vy: dy / d * v, at: now + d / 1.1 });
-      }
-      go();
-    };
     function step(t) {
       raf = 0;
-      const sec = Math.min(48, last ? t - last : 16) / 1000, now = performance.now(), z = parseFloat(main.style.zoom) || 1;
+      const sec = Math.min(48, last ? t - last : 16) / 1000, z = parseFloat(main.style.zoom) || 1;
       last = t;
-      kicks = kicks.filter(k => { if (k.at > now) return true; const s = S.get(k.el); s.vx += k.vx; s.vy += k.vy; return false; });
-      let moving = kicks.length > 0;
+      let moving = false;
       for (const el of blocks) {
         const s = S.get(el), up = el === over ? -2 : 0, lift = el === over ? 1 : 0;
         s.vx += (-260 * s.x - 15 * s.vx) * sec; s.vy += (-260 * (s.y - up) - 15 * s.vy) * sec;
@@ -232,17 +217,8 @@
       }
       if (moving) go(); else last = 0;
     }
-    const still = e => e.target.closest && e.target.closest('#p, .sw .row');
     main.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && mouse.matches) { over = tileOf(e); go(); } });
     main.addEventListener('pointerleave', () => { over = null; go(); });
-    addEventListener('pointerdown', e => {
-      if (e.button || still(e)) return;
-      const hit = tileOf(e);
-      if (e.pointerType === 'mouse') push(e.clientX, e.clientY, hit);
-      else down = { x: e.clientX, y: e.clientY, at: performance.now(), hit };
-    }, { passive: true });
-    addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 10 && performance.now() - down.at < 600) push(down.x, down.y, down.hit); down = null; }, { passive: true });
-    addEventListener('pointercancel', () => { down = null; });
   }
 })();
 

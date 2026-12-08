@@ -57,11 +57,13 @@ a.chip:hover { opacity: 1; }
 .bar .role { font-weight: 400; color: var(--sub); margin-left: 2px; }
 .bar a { color: inherit; text-decoration: none; }
 .bar a:hover { text-decoration: underline; text-decoration-color: #C9CDD4; }
-.phone { align-items: center; gap: 12px; padding: 23px 0; }
-.phone:has(> #hint[hidden]) { justify-content: center; padding-bottom: 22px; } /* no apps to pick: the phone sits in the middle */
+/* The phone is its own block (the user, 2026-12-08): no white tile around it, it stands on the dawn floor and fills
+   the column's height itself (zoom in app.js fit()). Its own shadow shows past the tile's edge; the hover lift moves
+   it but adds no tile shadow. No pick-an-app hint: there is no tile left to hold it. */
+.phone { align-items: center; padding: 0; background: none; overflow: visible; box-shadow: none !important; }
+#hint { display: none; }
 #p { transition: height var(--t) var(--ease) var(--dp); }
 main:not(.s-a) #p { height: 320px; }
-main:not(.s-a) #hint { display: none; }
 .shots { position: relative; padding: 0; }
 .sw { position: absolute; inset: 14px; display: flex; flex-direction: column; gap: 10px; }
 .sh { display: flex; align-items: center; gap: 8px; height: 26px; padding-left: 4px; }
@@ -140,7 +142,8 @@ body:has(main.intro) { overflow-x: clip; }
   .s-c .bar .role { display: none; } /* the narrow column has room for the names only */
   .r { display: flex; flex-direction: column; min-width: 0; height: 600px; position: sticky; top: 24px; align-self: start; }
   .phone { flex: none; height: 600px; transition: height var(--t) var(--ease) var(--dp), padding var(--t) var(--ease) var(--dp), opacity .3s var(--dp); }
-  .s-b .phone { height: 301px; padding: 16px 0; }
+  .s-b .phone { height: 301px; }
+  main:not(.s-a) #p { height: 311px; } /* 301 px at the phone's zoom */
   .s-c .phone { height: 0; padding: 0; opacity: 0; }
   .shots { flex: none; height: 0; margin-top: 0; opacity: 0; transition: height var(--t) var(--ease) var(--ds), margin-top var(--t) var(--ease) var(--ds), opacity var(--sot) var(--dso); }
   .s-b .shots { height: 287px; margin-top: 12px; opacity: 1; }
@@ -155,7 +158,7 @@ body:has(main.intro) { overflow-x: clip; }
   .l, .apps, .arow, .info, .r { display: contents; }
   .hero, .phone, .shots, .bar, .foot { grid-column: span 2; }
   .hero { order: -4; min-height: 210px; padding: 20px; } .hero h1 { font-size: 30px; } .about { font-size: 15px; margin-top: 12px; } .hero .push { padding-top: 28px; }
-  .phone { order: -2; padding: 22px 0 14px; }
+  .phone { order: -2; padding: 0; }
   .shots { order: -2; height: 0; margin-top: -10px; opacity: 0; transition: height .5s var(--ease) var(--ds), margin-top .5s var(--ease) var(--ds), opacity var(--sot) var(--dso); }
   .s-b .shots { height: 380px; margin-top: 0; opacity: 1; }
   .s-c .shots { height: 640px; margin-top: 0; opacity: 1; }
