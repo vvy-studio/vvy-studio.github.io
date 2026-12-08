@@ -1,4 +1,4 @@
-// A small phone on vvy studio's home page that runs each app's tiny demo; copied to studio/phone.js by scripts/make_site.ts.
+// A small phone on vvy studio's home page that runs each app's tiny demo; copied to studio/phone.js by make_site.ts.
 // Phone(el, { start, zoom, face, logo, demos: { key: { view: 'sc' | 'on' | 'ob' | 'pt' | '', name } }, onChange }) → { open(key) }.
 // Its first screen is the studio's logo (`logo`, an SVG as text; without it, the studio's name).
 (function () {

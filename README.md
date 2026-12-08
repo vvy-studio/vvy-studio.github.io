@@ -10,5 +10,5 @@ The developer page for vvy studio's apps, served by GitHub Pages (the account wa
 
 Generated from each app's own policy text; edit there, not here:
 
-- root, `studio/` and `stretch-cat/`: `stretch-cat/scripts/make_site.ts` (run from `stretch-cat/` with `../site`)
+- root, `studio/` and `stretch-cat/`: `vvy-studio/make_site.ts` (run from `vvy-studio/` with `../site`); the studio page's sources (style, scripts, logo, fonts) are in `vvy-studio/studio/`
 - `ondo/`: `geuttaena/scripts/make-site.ts` (run from `geuttaena/` with `../site`)

@@ -1,5 +1,5 @@
 // vvy studio's home page: picking an app grows its tile, shortens the phone and brings its store screenshots in under
-// it; every change is the page's own tiles resizing and pushing each other. Copied to studio/app.js by scripts/make_site.ts,
+// it; every change is the page's own tiles resizing and pushing each other. Copied to studio/app.js by make_site.ts,
 // which also writes the tiles and the apps' data (#studio-data) into index.html. ?open=<app folder> opens an app at once.
 (() => {
   const DATA = JSON.parse(document.getElementById('studio-data').textContent);
