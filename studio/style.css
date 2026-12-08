@@ -8,8 +8,21 @@
 @font-face { font-family: "Pretendard vvy"; font-weight: 600; font-display: swap; src: url(fonts/pretendard-600.woff2) format("woff2"); }
 @font-face { font-family: "Pretendard vvy"; font-weight: 700; font-display: swap; src: url(fonts/pretendard-700.woff2) format("woff2"); }
 @font-face { font-family: "Pretendard vvy"; font-weight: 800; font-display: swap; src: url(fonts/pretendard-800.woff2) format("woff2"); }
-:root { --ink: #16181C; --sub: #6A707C; --line: #E7E9ED; --surf: #F4F5F7; --page: #ECEEF1; }
+:root { --ink: #16181C; --sub: #6A707C; --line: #E7E9ED; --surf: #F4F5F7; --page: #EFEDF2; --on: #22203A; --on-sub: #BDB8D6; --dash: #C7C1D6; }
 * { box-sizing: border-box; }
+/* The dawn floor (새벽빛 바닥; the user picked it from six colour candidates, 2026-12-08, to make the grey page less
+   flat): three soft colours under the white tiles, each on its own slow loop. app.js moves them; they always flow a
+   little, and more while the mouse or a finger moves. Only transforms move, nothing repaints. */
+#dawn { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+#dawn > i { position: absolute; display: block; will-change: transform; }
+#dawn > i > b { display: block; width: 100%; height: 100%; border-radius: 50%; animation: dawn-drift 22s ease-in-out infinite alternate; }
+#dawn .d1 { left: -22vmax; top: -30vmax; width: 80vmax; height: 70vmax; }
+#dawn .d1 b { background: radial-gradient(closest-side, #F9CDB6, rgba(249,205,182,0)); }
+#dawn .d2 { right: -26vmax; top: -18vmax; width: 78vmax; height: 78vmax; }
+#dawn .d2 b { background: radial-gradient(closest-side, #C8D4F8, rgba(200,212,248,0)); animation-duration: 27s; animation-delay: -9s; }
+#dawn .d3 { left: 8vmax; bottom: -42vmax; width: 90vmax; height: 70vmax; }
+#dawn .d3 b { background: radial-gradient(closest-side, #D7C6F3, rgba(215,198,243,0)); animation-duration: 31s; animation-delay: -15s; }
+@keyframes dawn-drift { from { transform: translate(-3%, -2%) scale(1); } to { transform: translate(3%, 3%) scale(1.08); } }
 body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.6 "Pretendard vvy", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; }
 h1, p { margin: 0; padding: 0; }
 a { color: var(--ink); text-underline-offset: 4px; text-decoration-color: #C9CDD4; }
@@ -34,11 +47,11 @@ main[data-go="ba"] { --dp: .08s; --dl: .14s; --sot: .18s; }
 .app b { font-size: 13.5px; font-weight: 600; letter-spacing: -0.01em; display: block; overflow: hidden; text-overflow: ellipsis; }
 .app .c { font-size: 11.5px; color: var(--sub); line-height: 1.3; }
 .app .dd, .app .chip { display: none; }
-[data-o].on { background: var(--ink); color: #fff; }
-[data-o].on .c, [data-o].on .dd { color: #B9BEC8; }
+[data-o].on { background: var(--on); color: #fff; }
+[data-o].on .c, [data-o].on .dd { color: var(--on-sub); }
 .chip { font-size: 11.5px; border: 1px solid currentColor; border-radius: 99px; padding: 1px 10px; opacity: .6; white-space: nowrap; color: inherit; text-decoration: none; }
 a.chip:hover { opacity: 1; }
-.next { background: none; border: 1.5px dashed #C3C8D0; padding: 14px; justify-content: center; align-items: center; text-align: center; }
+.next { background: none; border: 1.5px dashed var(--dash); padding: 14px; justify-content: center; align-items: center; text-align: center; }
 .bar { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; height: 56px; padding: 0 22px; white-space: nowrap; }
 .bar b { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
 .bar .role { font-weight: 400; color: var(--sub); margin-left: 2px; }
@@ -156,4 +169,5 @@ body:has(main.intro) { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   main { --t: .01s; --dl: 0s !important; --dp: 0s !important; --ds: 0s !important; --dso: 0s !important; }
   .intro :is(.hero, .app, .next, .bar, .phone), .intro .ph-logo, .intro .foot, .row .sl { animation: none; }
+  #dawn > i > b { animation: none; }
 }

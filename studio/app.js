@@ -245,3 +245,44 @@
     addEventListener('pointercancel', () => { down = null; });
   }
 })();
+
+// The dawn floor (the user's pick of six colour candidates, 2026-12-08). Where the pointer is does not matter, only that it
+// moves: each colour sits on its own slow loop (its own size, direction and pace) and always flows a little; moving
+// the mouse, or a finger, winds every loop on at once by how far it moved, which then eases back to the slow flow in
+// about three seconds. Off under reduced motion (the colours then stay put). Style in style.css (#dawn).
+(() => {
+  const dawn = document.createElement('div');
+  dawn.id = 'dawn';
+  dawn.setAttribute('aria-hidden', 'true');
+  dawn.innerHTML = '<i class="d1"><b></b></i><i class="d2"><b></b></i><i class="d3"><b></b></i>';
+  document.body.prepend(dawn);
+  // [layer, loop width and height (share of the window), pace, start]; a negative pace turns the other way
+  const loops = [['.d1', 0.24, 0.18, 1, 0], ['.d2', 0.2, 0.24, -0.8, 2.1], ['.d3', 0.26, 0.15, 0.65, 4.2]].map(([q, ...v]) => [dawn.querySelector(q), ...v]);
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const IDLE = 0.00011; // radians a millisecond: the slowest loop turns once in about a minute
+  let phase = 0, speed = 0, run = 0, last = 0, px = null, py = null;
+  const place = () => {
+    const w = innerWidth, h = innerHeight;
+    for (const [el, ax, ay, pace, start] of loops) {
+      const a = phase * pace + start;
+      el.style.transform = `translate3d(${(Math.cos(a) * ax * w).toFixed(1)}px, ${(Math.sin(a * 1.3) * ay * h).toFixed(1)}px, 0) scale(${(1 + Math.sin(a * 0.7) * 0.06).toFixed(3)})`;
+    }
+  };
+  const step = now => {
+    const dt = Math.min(48, now - (last || now)); last = now;
+    phase += (IDLE + speed) * dt;
+    speed *= Math.pow(0.975, dt / 16.7);
+    place();
+    run = still.matches ? (last = 0) : requestAnimationFrame(step);
+  };
+  const start = () => { if (!run && !still.matches) run = requestAnimationFrame(step); };
+  addEventListener('pointermove', e => {
+    if (px !== null) speed = Math.min(0.004, speed + Math.hypot(e.clientX - px, e.clientY - py) * 0.000012);
+    px = e.clientX; py = e.clientY;
+    start();
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { px = py = null; });
+  still.addEventListener('change', start);
+  place();
+  start();
+})();
