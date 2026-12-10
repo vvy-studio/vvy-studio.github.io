@@ -39,16 +39,28 @@ h1 { font-size: 22px; line-height: 1.35; margin: 0 0 6px; letter-spacing: -0.02e
 .link { margin-top: 4px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 14.5px; font-weight: 700; text-decoration: underline;
   text-underline-offset: 3px; cursor: pointer; padding: 6px; }
 .small { margin: 14px 0 0; color: var(--sub); font-size: 13.5px; line-height: 1.55; }
-.paper { width: 100%; text-align: left; border-radius: 6px; padding: 22px 20px 20px; margin: 4px 0 24px; box-shadow: 0 10px 22px rgba(17, 24, 39, .12);
+/* The letter paper as the app draws it since 2026-12-10 (components/paper.tsx, letter-cards.tsx): a clean edge, two fine
+   lines set in from it, small widely spaced labels, a divider with the paper's mark, fine rules, its picture at the foot. */
+.paper { position: relative; width: 100%; text-align: left; border-radius: 2.5px; padding: 24px 26px 26px; margin: 4px 0 24px;
+  box-shadow: 0 0 0 .34px rgba(60, 50, 30, .2), 0 1px 1.2px rgba(40, 30, 10, .11), 0 9px 16px rgba(17, 24, 39, .085);
   opacity: 0; transform: translateY(4px); transition: opacity .6s ease .15s, transform .6s ease .15s; }
+.paper.dark { box-shadow: 0 0 0 .34px rgba(255, 255, 255, .14), 0 1px 1.5px rgba(0, 0, 0, .28), 0 9px 16px rgba(17, 24, 39, .17); }
 .paper.shown { opacity: 1; transform: none; }
-.addr { display: flex; font-size: 11.5px; border-bottom: 1.5px solid currentColor; margin: 0 0 14px; padding-bottom: 8px; gap: 10px; }
+.paper > * { position: relative; }
+.paper .frame { position: absolute; border-style: solid; pointer-events: none; }
+.paper .stripe { position: absolute; left: 0; right: 0; top: 0; height: 5.333px; border-radius: 2.5px 2.5px 0 0; pointer-events: none; }
+.paper .art { position: absolute; left: 20px; bottom: 20px; width: 69px; height: 60px; pointer-events: none; }
+.addr { display: flex; align-items: flex-end; height: 37px; gap: 16px; }
 .addr div { flex: 1; min-width: 0; }
-.addr span { display: block; font-size: 10.5px; opacity: .7; }
-.addr b { display: block; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.addr span { display: block; font-size: 9.5px; line-height: 13px; font-weight: 600; letter-spacing: .2em; white-space: nowrap; }
+.addr b { display: block; margin-top: 3px; font-size: 14px; line-height: 19px; font-weight: 600; letter-spacing: .01em; font-variant-numeric: tabular-nums;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mark { height: 26px; padding-top: 7px; margin-bottom: -14px; }
+.mark svg { display: block; margin: 0 auto; }
+.write { margin-top: 14px; }
 .greet { font-weight: 800; font-size: 18px; line-height: 30px; margin: 0; }
 .body { white-space: pre-wrap; font-size: 16px; line-height: 30px; margin: 0; overflow-wrap: anywhere; }
-.sign { text-align: right; margin-top: 22px; font-size: 14px; line-height: 1.6; }
+.sign { text-align: right; margin-top: 18px; font-size: 14px; line-height: 1.6; }
 .sign b { font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .env, .paper { transition: none; } }
 </style>
@@ -185,8 +197,8 @@ export function findLinkData(text        )                {
 }
 
 
-const LOOK = {"env":{"white":{"seal":124,"base":"#F6F4EF"},"band":{"seal":150,"base":"#F3EEE2"},"airmail":{"seal":124,"base":"#F4F3EE"},"kraft":{"seal":100,"base":"#C6A97C"},"vellum":{"seal":124,"base":"#ECEBE7"},"ink":{"seal":124,"base":"#232428"}},"wax":["ivory","burgundy","gold","marble","amber","black"],"stamp":{"plane":[44,36],"cloud":[40,40],"rain":[36,44],"tulip":[29,48],"candle":[29,48],"moons":[52,31],"stars":[31,31],"cup":[40,40],"house":[37,45],"window":[36,46],"snow":[46,40],"rainbow":[50,29]},"paper":{"lines":{"fill":"#FBFAF5","ink":"#111111","sub":"#677080","rule":"deboss","ruleColor":"rgba(60,50,30,0.16)","tooth":0.45,"themed":true,"deckle":true},"border":{"fill":"#F6F0E2","ink":"#1F1D19","sub":"#6E675B","rule":"dotted","ruleColor":"rgba(36,59,52,0.4)","tooth":0.45,"frame":"#243B34"},"airmail":{"fill":"#EDF2F7","ink":"#1B2A44","sub":"#5E7391","rule":"line","ruleColor":"rgba(127,160,200,0.6)","tooth":0.35,"stripe":true},"grid":{"fill":"#FCFCFA","ink":"#1C1C1E","sub":"#677080","rule":"none","ruleColor":"transparent","tooth":0.35,"grid":"#9EC0E6","margin":"#F0958E"},"handmade":{"fill":"#F1EBDD","ink":"#2A2620","sub":"#7A705F","rule":"none","ruleColor":"transparent","tooth":0.7,"deckle":true,"fibers":true},"laid":{"fill":"#F5F1E8","ink":"#26221B","sub":"#7A705F","rule":"line","ruleColor":"rgba(138,123,96,0.45)","tooth":0.4,"laid":true,"watermark":true}}};
-const APP_STORE = "https://apps.apple.com/kr/app/id6831562999";
+const LOOK = {"env":{"white":{"seal":124,"base":"#F6F4EF"},"band":{"seal":150,"base":"#F3EEE2"},"airmail":{"seal":124,"base":"#F4F3EE"},"kraft":{"seal":100,"base":"#C6A97C"},"vellum":{"seal":124,"base":"#ECEBE7"},"ink":{"seal":124,"base":"#232428"}},"wax":["ivory","burgundy","gold","marble","amber","black"],"stamp":{"plane":[44,36],"cloud":[40,40],"rain":[36,44],"tulip":[29,48],"candle":[29,48],"moons":[52,31],"stars":[31,31],"cup":[40,40],"house":[37,45],"window":[36,46],"snow":[46,40],"rainbow":[50,29]},"paper":{"lines":{"fill":"#FBFAF5","ink":"#111111","sub":"#677080","rule":"deboss","ruleColor":"rgba(60,50,30,0.34)","tooth":0.45,"frame":"#B0925A","frameA":0.95,"mark":"star","art":"olive","themed":true},"border":{"fill":"#F6F0E2","ink":"#1F1D19","sub":"#6E675B","rule":"dotted","ruleColor":"rgba(36,59,52,0.62)","tooth":0.45,"frame":"#243B34","frameA":0.92,"mark":"diamond","art":"laurel","heavy":true},"airmail":{"fill":"#EDF2F7","ink":"#1B2A44","sub":"#5E7391","rule":"line","ruleColor":"rgba(96,134,184,0.72)","tooth":0.35,"frame":"#6F8FBE","frameA":0.9,"mark":"diamond","art":"bluets","stripe":true},"grid":{"fill":"#FCFCFA","ink":"#1C1C1E","sub":"#677080","rule":"none","ruleColor":"transparent","tooth":0.35,"frame":"#7FA6D8","frameA":0.95,"mark":"diamond","art":"clover","grid":"#9EC0E6","margin":"#E8857E"},"handmade":{"fill":"#F1EBDD","ink":"#2A2620","sub":"#7A705F","rule":"none","ruleColor":"transparent","tooth":0.7,"frame":"#A8926A","frameA":0.8,"mark":"star","art":"viola","deckle":true,"fibers":true},"laid":{"fill":"#F5F1E8","ink":"#26221B","sub":"#7A705F","rule":"line","ruleColor":"rgba(120,104,76,0.6)","tooth":0.4,"frame":"#9A8660","frameA":0.85,"mark":"diamond","art":"wheat","laid":true,"watermark":true},"apricot":{"fill":"#FAF0E6","ink":"#2C211B","sub":"#8C7266","rule":"line","ruleColor":"rgba(168,108,82,0.5)","tooth":0.4,"frame":"#C78E70","frameA":0.9,"mark":"star","art":"blossom"},"sky":{"fill":"#EEF4FA","ink":"#1D2B3D","sub":"#667D96","rule":"line","ruleColor":"rgba(74,114,158,0.5)","tooth":0.4,"frame":"#7F9DBF","frameA":0.9,"mark":"star","art":"eucalyptus"},"ink":{"fill":"#232428","ink":"#F5F0E6","sub":"#A6A299","rule":"line","ruleColor":"rgba(245,238,224,0.36)","tooth":0.4,"frame":"#CDB37C","frameA":0.88,"mark":"star","art":"gold","dark":true},"sage":{"fill":"#EFF3EC","ink":"#1E2B22","sub":"#677A6B","rule":"line","ruleColor":"rgba(82,110,88,0.5)","tooth":0.4,"frame":"#7F9A84","frameA":0.9,"mark":"star","art":"fern"}}};
+const APP_STORE = "https://apps.apple.com/app/id6831562999";
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -255,21 +267,47 @@ function envelope() {
 
 function paper() {
   const look = LOOK.paper[L.paper];
-  const sheet = el('article', 'paper');
+  const sheet = el('article', 'paper' + (look.dark ? ' dark' : ''));
   sheet.style.background = look.fill; sheet.style.color = look.ink;
-  // The rules (or the grid) run under the writing only, one under each 30px line of it.
-  const write = el('div', 'write');
-  if (look.grid) write.style.backgroundImage = 'linear-gradient(' + look.grid + '40 1px, transparent 1px), linear-gradient(90deg, ' + look.grid + '40 1px, transparent 1px)', write.style.backgroundSize = '15px 15px';
-  else if (look.rule !== 'none') write.style.backgroundImage = 'repeating-linear-gradient(transparent 0 29px, ' + look.ruleColor + ' 29px 30px)';
-  const addr = el('div', 'addr');
-  addr.style.borderColor = look.ruleColor === 'transparent' ? look.sub : look.ruleColor;
-  for (const [label, value] of [['받는 사람', L.to || '나'], ['보내는 사람', L.from], ['열리는 날', dots(L.opens)]]) {
-    const cell = el('div'); cell.append(el('span', null, label), el('b', null, value)); addr.append(cell);
+  // Two fine lines set in from the edge, the outer two thirds of a pixel and the inner a third (the 테두리 paper's outer one firmer).
+  for (const [inset, width] of look.heavy ? [[9, 1], [12.6, 0.4]] : [[9.33, 0.667], [12.67, 0.34]]) {
+    const line = el('div', 'frame');
+    Object.assign(line.style, { inset: inset + 'px', borderWidth: width + 'px', borderColor: look.frame, opacity: look.frameA });
+    sheet.append(line);
   }
-  const sign = el('div', 'sign');
-  sign.append(el('div', null, fullDate(L.wrote) + ' ' + weekday(L.wrote) + '요일' + (L.at ? ' ' + timeLabel(new Date(L.at)) : '') + ','), el('b', null, signedBy(L.from)));
+  if (look.stripe) {
+    const band = el('div', 'stripe'), bar = (x, fill) => '<path d="M' + x + ' 5.3333l3.6 -5.3333h4.4l-3.6 5.3333Z" fill="' + fill + '" fill-opacity=".92"/>';
+    band.style.background = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="5.3333">' + bar(-4, '#4474DC') + bar(4, '#E2574F') + bar(12, '#4474DC') + '</svg>') + '") 0 0 / 16px 5.3333px repeat-x';
+    sheet.append(band);
+  }
+  // The rules (or the grid) run under the writing only, one under each 30px line of it.
+  const write = el('div', 'write'), rule = look.ruleColor;
+  if (look.grid) {
+    const fine = look.grid + '80', firm = look.grid + 'D9';
+    write.style.backgroundImage = ['linear-gradient(' + firm + ' .5px, transparent .5px)', 'linear-gradient(90deg, ' + firm + ' .5px, transparent .5px)', 'linear-gradient(' + fine + ' .34px, transparent .34px)', 'linear-gradient(90deg, ' + fine + ' .34px, transparent .34px)'].join(', ');
+    write.style.backgroundSize = '30px 30px, 30px 30px, 7.5px 7.5px, 7.5px 7.5px';
+    write.style.backgroundPosition = '0 29px, 0 29px, 0 6.5px, 0 6.5px';
+  } else if (look.rule === 'dotted') {
+    write.style.backgroundImage = 'radial-gradient(circle, ' + rule + ' 0 .475px, transparent .62px)';
+    write.style.backgroundSize = '3.33px 30px'; write.style.backgroundPosition = '0 14.5px';
+  } else if (look.rule !== 'none') {
+    write.style.backgroundImage = 'repeating-linear-gradient(transparent 0 29px, ' + rule + ' 29px 29.667px, ' + (look.rule === 'deboss' ? 'rgba(255,255,255,.95)' : 'transparent') + ' 29.667px 30px)';
+  }
+  const addr = el('div', 'addr');
+  for (const [label, value] of [['받는 사람', L.to || '나'], ['보내는 사람', L.from], ['열리는 날', dots(L.opens)]]) {
+    const cell = el('div'), name = el('span', null, label); name.style.color = look.sub; cell.append(name, el('b', null, value)); addr.append(cell);
+  }
+  // The divider: two hairlines in the frame's colour with the paper's mark, a star or a diamond, between them.
+  const mark = el('div', 'mark');
+  mark.innerHTML = '<svg width="92" height="9" viewBox="0 0 92 9" opacity="' + look.frameA + '"><path d="M0 4.5H36M56 4.5H92" stroke="' + look.frame + '" stroke-width=".5"/>' + (look.mark === 'star'
+    ? '<path d="M46 .5C46.5 3 47.5 4 50 4.5C47.5 5 46.5 6 46 8.5C45.5 6 44.5 5 42 4.5C44.5 4 45.5 3 46 .5Z" fill="' + look.frame + '"/>'
+    : '<path d="M46 1.2L49.3 4.5L46 7.8L42.7 4.5Z" fill="none" stroke="' + look.frame + '" stroke-width=".6"/><circle cx="46" cy="4.5" r=".75" fill="' + look.frame + '"/>') + '</svg>';
+  const sign = el('div', 'sign'), when = el('div', null, fullDate(L.wrote) + ' ' + weekday(L.wrote) + '요일' + (L.at ? ' ' + timeLabel(new Date(L.at)) : '') + ',');
+  when.style.color = look.sub;
+  sign.append(when, el('b', null, signedBy(L.from)));
   write.append(el('p', 'greet', L.greeting || (L.to ? L.to + '에게,' : '')), el('p', 'body', L.body));
-  sheet.append(addr, write, sign);
+  const art = el('img', 'art'); art.src = 'a/pa-' + look.art + '.webp'; art.alt = '';
+  sheet.append(addr, mark, write, sign, art);
   return sheet;
 }
 
