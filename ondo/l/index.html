@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="그날의 온도">
 <meta property="og:title" content="봉인된 편지가 도착했어">
-<meta property="og:description" content="열리는 날이 되면 이 링크로 열어 볼 수 있어.">
+<meta property="og:description" content="열리는 날이 되면 앱 없이도 이 링크에서 읽을 수 있어.">
 <meta property="og:image" content="https://vvy-studio.github.io/ondo/l/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -30,15 +30,19 @@ main { max-width: 440px; margin: 0 auto; padding: 28px 20px 48px; display: flex;
 .env .stamp { transform: rotate(7deg); }
 .env.gone { opacity: 0; transform: scale(.97); }
 h1 { font-size: 22px; line-height: 1.35; margin: 0 0 6px; letter-spacing: -0.02em; }
-.when { margin: 0 0 22px; color: var(--sub); font-size: 15px; font-weight: 600; }
+.when { margin: 0; color: var(--sub); font-size: 15px; font-weight: 600; }
+h1:empty, .when:empty, .small:empty { display: none; }
+.when:not(:empty) ~ .actions { margin-top: 22px; }
 .actions { width: 100%; display: flex; flex-direction: column; gap: 9px; }
 .btn, .ghost { display: block; width: 100%; padding: 14px 16px; border-radius: 999px; font-weight: 800; font-size: 16px; text-decoration: none;
   border: 0; font-family: inherit; cursor: pointer; }
 .btn { background: var(--btn); color: var(--btnText); }
 .ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--line); }
-.link { margin-top: 4px; background: none; border: 0; color: var(--fg); font: inherit; font-size: 14.5px; font-weight: 700; text-decoration: underline;
-  text-underline-offset: 3px; cursor: pointer; padding: 6px; }
-.small { margin: 14px 0 0; color: var(--sub); font-size: 13.5px; line-height: 1.55; }
+.link { display: inline-block; color: var(--fg); font-size: 14px; font-weight: 700; text-underline-offset: 3px; padding: 11px 8px; }
+.small { margin: 8px 0 0; color: var(--sub); font-size: 14px; line-height: 1.6; }
+.about { width: 100%; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
+.about h2 { margin: 0; font-size: 15px; }
+.about p { text-wrap: balance; }
 /* The letter paper as the app draws it since 2026-12-10 (components/paper.tsx, letter-cards.tsx): a clean edge, two fine
    lines set in from it, small widely spaced labels, a divider with the paper's mark, fine rules, its picture at the foot. */
 .paper { position: relative; width: 100%; text-align: left; border-radius: 2.5px; padding: 24px 26px 26px; margin: 4px 0 24px;
@@ -71,8 +75,13 @@ h1 { font-size: 22px; line-height: 1.35; margin: 0 0 6px; letter-spacing: -0.02e
 <div class="stage" id="stage"></div>
 <h1 id="title">편지를 읽는 중이야</h1>
 <p class="when" id="when"></p>
-<div class="actions" id="actions"></div>
 <p class="small" id="note"></p>
+<div class="actions" id="actions"></div>
+<section class="about" id="about" hidden>
+  <h2>그날의 온도 앱에서는</h2>
+  <p class="small">누군가에게 그림엽서를 보내고,<br>나만의 일기에 오늘의 마음을 색과 글로 남길 수 있어.</p>
+  <a class="link" href="https://apps.apple.com/app/id6831562999" rel="noreferrer">iPhone 앱 보기</a>
+</section>
 </main>
 <script type="module">
 /**
@@ -95,16 +104,16 @@ export const LINK_PAGE = 'https://vvy-studio.github.io/ondo/l/';
 export const LINK_VERSION = '1';
 
 /** A letter as the link carries it, with short keys to keep the link short. */
-                          
-                                         
-                                   
-                                           
-                                   
-                       
-                        
-                                                                   
-                                                 
-  
+
+
+
+
+
+
+
+
+
+
 
 const B64U = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
@@ -197,8 +206,7 @@ export function findLinkData(text        )                {
 }
 
 
-const LOOK = {"env":{"white":{"seal":124,"base":"#F6F4EF"},"band":{"seal":150,"base":"#F3EEE2"},"airmail":{"seal":124,"base":"#F4F3EE"},"kraft":{"seal":100,"base":"#C6A97C"},"vellum":{"seal":124,"base":"#ECEBE7"},"ink":{"seal":124,"base":"#232428"}},"wax":["ivory","burgundy","gold","marble","amber","black"],"stamp":{"plane":[44,36],"cloud":[40,40],"rain":[36,44],"tulip":[29,48],"candle":[29,48],"moons":[52,31],"stars":[31,31],"cup":[40,40],"house":[37,45],"window":[36,46],"snow":[46,40],"rainbow":[50,29]},"paper":{"lines":{"fill":"#FBFAF5","ink":"#111111","sub":"#677080","rule":"deboss","ruleColor":"rgba(60,50,30,0.34)","tooth":0.45,"frame":"#B0925A","frameA":0.95,"mark":"star","art":"olive","themed":true},"border":{"fill":"#F6F0E2","ink":"#1F1D19","sub":"#6E675B","rule":"dotted","ruleColor":"rgba(36,59,52,0.62)","tooth":0.45,"frame":"#243B34","frameA":0.92,"mark":"diamond","art":"laurel","heavy":true},"airmail":{"fill":"#EDF2F7","ink":"#1B2A44","sub":"#5E7391","rule":"line","ruleColor":"rgba(96,134,184,0.72)","tooth":0.35,"frame":"#6F8FBE","frameA":0.9,"mark":"diamond","art":"bluets","stripe":true},"grid":{"fill":"#FCFCFA","ink":"#1C1C1E","sub":"#677080","rule":"none","ruleColor":"transparent","tooth":0.35,"frame":"#7FA6D8","frameA":0.95,"mark":"diamond","art":"clover","grid":"#9EC0E6","margin":"#E8857E"},"handmade":{"fill":"#F1EBDD","ink":"#2A2620","sub":"#7A705F","rule":"none","ruleColor":"transparent","tooth":0.7,"frame":"#A8926A","frameA":0.8,"mark":"star","art":"viola","deckle":true,"fibers":true},"laid":{"fill":"#F5F1E8","ink":"#26221B","sub":"#7A705F","rule":"line","ruleColor":"rgba(120,104,76,0.6)","tooth":0.4,"frame":"#9A8660","frameA":0.85,"mark":"diamond","art":"wheat","laid":true,"watermark":true},"apricot":{"fill":"#FAF0E6","ink":"#2C211B","sub":"#8C7266","rule":"line","ruleColor":"rgba(168,108,82,0.5)","tooth":0.4,"frame":"#C78E70","frameA":0.9,"mark":"star","art":"blossom"},"sky":{"fill":"#EEF4FA","ink":"#1D2B3D","sub":"#667D96","rule":"line","ruleColor":"rgba(74,114,158,0.5)","tooth":0.4,"frame":"#7F9DBF","frameA":0.9,"mark":"star","art":"eucalyptus"},"ink":{"fill":"#232428","ink":"#F5F0E6","sub":"#A6A299","rule":"line","ruleColor":"rgba(245,238,224,0.36)","tooth":0.4,"frame":"#CDB37C","frameA":0.88,"mark":"star","art":"gold","dark":true},"sage":{"fill":"#EFF3EC","ink":"#1E2B22","sub":"#677A6B","rule":"line","ruleColor":"rgba(82,110,88,0.5)","tooth":0.4,"frame":"#7F9A84","frameA":0.9,"mark":"star","art":"fern"}}};
-const APP_STORE = "https://apps.apple.com/app/id6831562999";
+const LOOK = {"env":{"white":{"seal":124,"painted":false},"band":{"seal":150,"painted":false},"airmail":{"seal":124,"painted":false},"kraft":{"seal":100,"painted":false},"vellum":{"seal":124,"painted":false},"ink":{"seal":124,"painted":false},"meadow":{"seal":129,"painted":true},"tide":{"seal":129,"painted":true},"jogak":{"seal":129,"painted":true},"moon":{"seal":129,"painted":true},"gingham":{"seal":129,"painted":true},"snow":{"seal":129,"painted":true},"spring":{"seal":129,"painted":true},"summer":{"seal":129,"painted":true},"autumn":{"seal":129,"painted":true},"winter":{"seal":129,"painted":true}},"wax":["ivory","burgundy","gold","marble","amber","black","cord","scallop","sprig","star","button","crane","spring","summer","autumn","winter"],"widths":{"cord":24.5,"scallop":18.5,"sprig":23,"star":17.2,"button":16,"crane":22.5,"spring":20.8,"summer":19.8,"autumn":22.2,"winter":21.8},"grid":{"columns":8,"rows":6,"scale":1.6},"stamp":{"plane":[44,36],"cloud":[40,40],"rain":[36,44],"tulip":[29,48],"candle":[29,48],"moons":[52,31],"stars":[31,31],"cup":[40,40],"house":[37,45],"window":[36,46],"snow":[46,40],"rainbow":[50,29],"en-plane":[44,36],"en-tulip":[29,48],"en-cup":[40,40],"en-house":[37,45],"en-candle":[29,48],"fo-plane":[44,36],"fo-tulip":[29,48],"fo-moons":[52,31],"fo-stars":[31,31],"fo-snow":[46,40],"picnic-0":[46,32],"picnic-6":[46,32],"picnic-1":[46,32],"picnic-7":[46,32],"picnic-2":[46,32],"picnic-8":[46,32],"picnic-3":[46,32],"picnic-9":[46,32],"picnic-4":[46,32],"picnic-10":[46,32],"picnic-5":[46,32],"picnic-11":[46,32],"city-0":[46,32],"city-10":[46,32],"city-1":[46,32],"city-11":[46,32],"city-2":[46,32],"city-12":[46,32],"city-3":[46,32],"city-13":[46,32],"city-4":[46,32],"city-14":[46,32],"city-5":[46,32],"city-15":[46,32],"city-6":[46,32],"city-16":[46,32],"city-7":[46,32],"city-17":[46,32],"city-8":[46,32],"city-18":[46,32],"city-9":[46,32],"city-19":[46,32],"view-kr-gyeongju-cheomseongdae-day":[46,32],"view-kr-gyeongju-cheomseongdae-night":[46,32],"view-kr-gyeongju-donggung-wolji-day":[46,32],"view-kr-gyeongju-donggung-wolji-night":[46,32],"view-kr-gyeongju-woljeonggyo-day":[46,32],"view-kr-gyeongju-woljeonggyo-night":[46,32],"view-kr-busan-gwangan-day":[46,32],"view-kr-busan-gwangan-night":[46,32],"view-kr-busan-gamcheon-day":[46,32],"view-kr-busan-gamcheon-night":[46,32],"view-kr-busan-haeundae-train-day":[46,32],"view-kr-busan-haeundae-train-night":[46,32],"view-special-christmas-day":[46,32],"view-special-christmas-night":[46,32],"view-special-cherry-blossom-day":[46,32],"view-special-cherry-blossom-night":[46,32],"view-special-aurora-day":[46,32],"view-special-aurora-night":[46,32],"view-kr-seoul-gwanghwamun-day":[46,32],"view-kr-seoul-gwanghwamun-night":[46,32],"view-kr-seoul-banpo-day":[46,32],"view-kr-seoul-banpo-night":[46,32],"view-kr-seoul-seokchon-day":[46,32],"view-kr-seoul-seokchon-night":[46,32],"view-kr-gangneung-jeongdongjin-day":[46,32],"view-kr-gangneung-jeongdongjin-night":[46,32],"view-kr-gangneung-anmok-day":[46,32],"view-kr-gangneung-anmok-night":[46,32],"view-kr-gangneung-ojukheon-day":[46,32],"view-kr-gangneung-ojukheon-night":[46,32],"view-kr-jeonju-hanok-day":[46,32],"view-kr-jeonju-hanok-night":[46,32],"view-kr-jeonju-jeondong-day":[46,32],"view-kr-jeonju-jeondong-night":[46,32],"view-kr-jeonju-deokjin-day":[46,32],"view-kr-jeonju-deokjin-night":[46,32],"view-kr-yeosu-cablecar-day":[46,32],"view-kr-yeosu-cablecar-night":[46,32],"view-kr-yeosu-odongdo-day":[46,32],"view-kr-yeosu-odongdo-night":[46,32],"view-kr-yeosu-hyangiram-day":[46,32],"view-kr-yeosu-hyangiram-night":[46,32],"view-kr-seogwipo-seongsan-day":[46,32],"view-kr-seogwipo-seongsan-night":[46,32],"view-kr-seogwipo-jeongbang-day":[46,32],"view-kr-seogwipo-jeongbang-night":[46,32],"view-kr-seogwipo-soesokkak-day":[46,32],"view-kr-seogwipo-soesokkak-night":[46,32]},"paper":{"lines":{"fill":"#FBFAF5","ink":"#111111","sub":"#677080","rule":"deboss","ruleColor":"rgba(60,50,30,0.34)","tooth":0.45,"frame":"#B0925A","frameA":0.95,"mark":"star","art":"olive","themed":true},"border":{"fill":"#F6F0E2","ink":"#1F1D19","sub":"#6E675B","rule":"dotted","ruleColor":"rgba(36,59,52,0.62)","tooth":0.45,"frame":"#243B34","frameA":0.92,"mark":"diamond","art":"laurel","heavy":true,"grain":"linen"},"airmail":{"fill":"#EDF2F7","ink":"#1B2A44","sub":"#5E7391","rule":"line","ruleColor":"rgba(96,134,184,0.72)","tooth":0.35,"frame":"#6F8FBE","frameA":0.9,"mark":"diamond","art":"bluets","stripe":true,"grain":"cotton"},"grid":{"fill":"#FCFCFA","ink":"#1C1C1E","sub":"#677080","rule":"none","ruleColor":"transparent","tooth":0.35,"frame":"#7FA6D8","frameA":0.95,"mark":"diamond","art":"clover","grid":"#9EC0E6","margin":"#E8857E","grain":"cotton"},"handmade":{"fill":"#F1EBDD","ink":"#2A2620","sub":"#7A705F","rule":"none","ruleColor":"transparent","tooth":0.7,"frame":"#A8926A","frameA":0.8,"mark":"star","art":"viola","deckle":true,"fibers":true,"grain":"hanji"},"laid":{"fill":"#F5F1E8","ink":"#26221B","sub":"#7A705F","rule":"line","ruleColor":"rgba(120,104,76,0.6)","tooth":0.4,"frame":"#9A8660","frameA":0.85,"mark":"diamond","art":"wheat","laid":true,"watermark":true,"grain":"hanji"},"apricot":{"fill":"#FAF0E6","ink":"#2C211B","sub":"#8C7266","rule":"line","ruleColor":"rgba(168,108,82,0.5)","tooth":0.4,"frame":"#C78E70","frameA":0.9,"mark":"star","art":"blossom"},"sky":{"fill":"#EEF4FA","ink":"#1D2B3D","sub":"#667D96","rule":"line","ruleColor":"rgba(74,114,158,0.5)","tooth":0.4,"frame":"#7F9DBF","frameA":0.9,"mark":"star","art":"eucalyptus"},"ink":{"fill":"#232428","ink":"#F5F0E6","sub":"#A6A299","rule":"line","ruleColor":"rgba(245,238,224,0.36)","tooth":0.4,"frame":"#CDB37C","frameA":0.88,"mark":"star","art":"gold","dark":true},"sage":{"fill":"#EFF3EC","ink":"#1E2B22","sub":"#677A6B","rule":"line","ruleColor":"rgba(82,110,88,0.5)","tooth":0.4,"frame":"#7F9A84","frameA":0.9,"mark":"star","art":"fern","grain":"linen"},"spring":{"fill":"#FFF7F4","ink":"#3B2328","sub":"#774F57","rule":"line","ruleColor":"rgba(168,91,97,0.43)","tooth":0.45,"frame":"#C78383","frameA":0.92,"mark":"star","art":"season-cherry"},"summer":{"fill":"#EEF8F7","ink":"#153944","sub":"#3D646B","rule":"dotted","ruleColor":"rgba(39,103,117,0.62)","tooth":0.38,"frame":"#53979B","frameA":0.88,"mark":"diamond","art":"season-hydrangea","grain":"cotton"},"autumn":{"fill":"#FCF2DF","ink":"#38291D","sub":"#755338","rule":"deboss","ruleColor":"rgba(124,76,37,0.37)","tooth":0.48,"frame":"#B3743C","frameA":0.87,"mark":"diamond","art":"season-maple","grain":"hanji"},"winter":{"fill":"#1D2F47","ink":"#FCF7E9","sub":"#C6DAE3","rule":"line","ruleColor":"rgba(199,223,234,0.33)","tooth":0.32,"frame":"#C1CDAF","frameA":0.78,"mark":"star","dark":true,"art":"season-fir"}},"grains":["cotton","hanji","linen"]};
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -220,6 +228,7 @@ const L = raw && typeof raw.b === 'string' && raw.b.trim() && isKey(raw.o) && is
   greeting: str(raw.g, 40), body: raw.b.slice(0, 3000), id: str(raw.i, 60) || raw.o,
   env: own(LOOK.env, raw.e) ? raw.e : 'white', wax: LOOK.wax.includes(raw.x) ? raw.x : 'ivory',
   paper: own(LOOK.paper, raw.p) ? raw.p : 'lines', stamp: own(LOOK.stamp, raw.s) ? raw.s : 'plane',
+  grain: LOOK.grains.includes(raw.r) ? raw.r : null,
 } : null;
 
 // Korean as the app writes it (lib/letters.ts, lib/dates.ts).
@@ -254,21 +263,40 @@ function aheadLabel(days        ) {
 
 function envelope() {
   const box = el('div', 'env'); box.id = 'env';
+  if (LOOK.env[L.env].painted) box.style.aspectRatio = '330 / 204';
   const k = 100 / 320, seal = LOOK.env[L.env].seal, wax = 84 * (55.6 / 64) * (96 / 60), [sw, sh] = LOOK.stamp[L.stamp];
   box.append(el('div', 'shadow'));
   const art = el('img', 'art'); art.src = 'a/env-' + L.env + '.webp'; art.alt = '';
-  const w = el('img'); w.src = 'a/wax-' + L.wax + '.webp'; w.alt = '';
-  Object.assign(w.style, { width: wax * k + '%', left: (160 - wax / 2) * k + '%', top: ((seal - wax / 2) / 230) * 100 + '%' });
+  const size = LOOK.widths[L.wax];
+  const w = el('img'); w.src = 'a/' + (size ? 'seal-' : 'wax-') + L.wax + '.webp'; w.alt = '';
+  Object.assign(w.style, { width: (size || wax * k) + '%', left: '50%', top: seal / 230 * 100 + '%', transform: 'translate(-50%, -50%)' });
+  box.append(art, w);
+  if (size && w.animate && L.opens <= today && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    w.id = 'fastening';
+    if (L.wax !== 'star') {
+      const strip = el('img'); strip.id = 'strip'; strip.alt = ''; strip.src = 'a/seal-' + L.wax + '-open.webp';
+      const crop = el('div');
+      Object.assign(crop.style, { position: 'absolute', width: size * LOOK.grid.scale + '%', aspectRatio: '1',
+        left: '50%', top: w.style.top, transform: w.style.transform, overflow: 'hidden', visibility: 'hidden' });
+      strip.style.width = LOOK.grid.columns * 100 + '%';
+      crop.append(strip);
+      box.append(crop);
+    }
+  }
   const st = el('img', 'stamp'); st.src = 'a/st-' + L.stamp + '.webp'; st.alt = '';
   Object.assign(st.style, { width: sw * k + '%', right: (-14 * k) + '%', top: (-16 / 230) * 100 + '%' });
-  box.append(art, w, st);
+  box.append(st);
   return box;
 }
 
 function paper() {
   const look = LOOK.paper[L.paper];
   const sheet = el('article', 'paper' + (look.dark ? ' dark' : ''));
-  sheet.style.background = look.fill; sheet.style.color = look.ink;
+  const grain = L.grain ?? look.grain;
+  sheet.style.background = grain
+    ? 'url(a/grain-' + grain + '.webp) 0 0 / 160px repeat ' + look.fill
+    : 'url(a/wash-' + look.art + '-top.webp) top / 100% auto no-repeat, url(a/wash-' + look.art + '-foot.webp) bottom / 100% auto no-repeat ' + look.fill;
+  sheet.style.color = look.ink;
   // Two fine lines set in from the edge, the outer two thirds of a pixel and the inner a third (the 테두리 paper's outer one firmer).
   for (const [inset, width] of look.heavy ? [[9, 1], [12.6, 0.4]] : [[9.33, 0.667], [12.67, 0.34]]) {
     const line = el('div', 'frame');
@@ -329,48 +357,64 @@ function calendar() {
 const appLink = () => 'geuttaena://receive?l=' + data;
 const button = (cls, label, onClick, href) => { const b = el(href ? 'a' : 'button', cls, label); if (href) b.href = href; else b.type = 'button'; if (onClick) b.addEventListener('click', onClick); return b; };
 
-function sealed(days) {
+function showEnvelope() {
+  $('stage').append(envelope());
   $('title').textContent = nameGa(L.from) + ' 건넨 편지';
-  $('when').textContent = fullDate(L.opens) + '에 열려 · ' + aheadLabel(days);
+  const days = daysUntil(L.opens);
   const acts = $('actions');
-  if (IOS) {
-    acts.append(button('btn', '앱 받고 편지함에 넣기', null, APP_STORE), button('ghost', '이미 앱이 있다면 · 앱에서 열기', null, appLink()));
-    $('note').textContent = '앱을 받은 뒤 이 링크를 다시 눌러 "앱에서 열기"를 눌러 줘. 그날 아침에 알려 줄게.';
-  } else {
+  if (days > 0) {
+    $('when').textContent = fullDate(L.opens) + '에 열려 · ' + aheadLabel(days);
+    $('note').textContent = '그날 이 링크를 다시 눌러 줘. 앱 없이도 읽을 수 있어.';
     acts.append(button('btn', '캘린더에 추가', calendar));
-    $('note').textContent = '열리는 날이 되면 이 링크를 다시 눌러 여기서 열어 볼 수 있어. 그날의 온도는 아이폰 앱이야.';
+  } else {
+    $('when').textContent = '앱 없이도 지금 바로 읽을 수 있어.';
+    acts.append(button('btn', '여기서 편지 열기', open));
   }
-  if (IOS) acts.append(button('link', '캘린더에 추가', calendar));
-}
-
-function openable() {
-  $('title').textContent = nameGa(L.from) + ' 건넨 편지가 열리는 날이야';
-  $('when').textContent = L.opens === today ? '오늘 열 수 있어' : fullDate(L.opens) + '부터 열 수 있어';
-  const acts = $('actions');
-  acts.append(button('btn', '편지 열기', open));
-  if (IOS) acts.append(button('ghost', '그날의 온도 앱에서 열기', null, appLink()));
+  if (IOS) acts.append(button('ghost', '앱에서 열기', null, appLink()));
+  $('about').hidden = false;
 }
 
 function open() {
-  const env = $('env'), sheet = paper();
+  const env = $('env');
+  if (env.dataset.opening) return;
+  env.dataset.opening = '1';
+  const sheet = paper();
+  const seal = $('fastening'), strip = $('strip');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let delay = 0;
+  if (!reduced && seal && L.wax === 'star') {
+    seal.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.35)' }], { duration: 700, fill: 'forwards' });
+    delay = 500;
+  } else if (!reduced && strip && strip.naturalWidth) {
+    const { columns, rows } = LOOK.grid;
+    const frames = Array.from({ length: columns * rows }, (_, i) => ({
+      transform: 'translate(' + (-(i % columns) * 100 / columns) + '%, ' + (-Math.floor(i / columns) * 100 / rows) + '%)',
+      easing: 'step-end',
+    }));
+    seal.style.visibility = 'hidden';
+    strip.parentElement.style.visibility = 'visible';
+    strip.animate(frames, { duration: 1050, fill: 'forwards' });
+    delay = 840;
+  }
+  env.style.transitionDelay = delay + 'ms';
   env.classList.add('gone');
   setTimeout(() => {
     env.replaceWith(sheet);
     requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('shown')));
     $('title').textContent = ''; $('when').textContent = '';
-    const acts = $('actions'); acts.replaceChildren();
-    if (IOS) acts.append(button('btn', '나도 미래의 나에게 편지 쓰기', null, APP_STORE), button('ghost', '그날의 온도에 넣어 두기', null, appLink()));
-    $('note').textContent = IOS ? '' : '그날의 온도는 마음 온도를 남기고 미래의 나에게 편지를 쓰는 아이폰 앱이야.';
-  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450);
+    $('actions').replaceChildren();
+    if (IOS) $('actions').append(button('ghost', '앱 편지함에 넣기', null, appLink()));
+    sheet.tabIndex = -1;
+    sheet.setAttribute('aria-label', nameGa(L.from) + ' 건넨 편지');
+    sheet.focus();
+  }, reduced ? 0 : delay + 450);
 }
 
 if (!L) {
   $('title').textContent = '편지를 읽을 수 없어';
   $('note').textContent = '링크가 중간에 잘렸을 수 있어. 보낸 사람에게 다시 건네 달라고 해 줘.';
 } else {
-  $('stage').append(envelope());
-  const days = daysUntil(L.opens);
-  if (days > 0) sealed(days); else openable();
+  showEnvelope();
 }
 </script>
 </body>
